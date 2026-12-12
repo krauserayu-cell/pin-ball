@@ -1,0 +1,4015 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>向日葵彈珠檯 - 神祕幫手問答版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Optional external quiz bank override (if questions.js exists in the same folder) -->
+  <script src="questions.js" onerror="console.log('使用內建完整 170 題題庫')"></script>
+  <!-- Google Fonts: Noto Sans TC & Fredoka -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+      background: radial-gradient(circle at 50% 20%, #3b1d0e 0%, #1d0d06 60%, #100603 100%);
+      color: #fff8eb;
+      min-height: 100vh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    /* Vintage Marquee Lights */
+    .marquee-board {
+      background: linear-gradient(180deg, #fff3b0 0%, #fde047 100%);
+      border: 4px solid #b91c1c;
+      box-shadow: 0 6px 0 #7f1d1d, 0 10px 24px rgba(0, 0, 0, 0.55), inset 0 0 12px rgba(255, 255, 255, 0.8);
+      position: relative;
+    }
+
+    .marquee-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #fca5a5;
+      box-shadow: 0 0 8px #ef4444;
+      animation: bulbBlink 1.2s infinite alternate;
+    }
+    .marquee-dot:nth-child(even) {
+      animation-delay: 0.6s;
+    }
+
+    @keyframes bulbBlink {
+      0% { background: #fecaca; box-shadow: 0 0 4px #ef4444; transform: scale(0.9); }
+      100% { background: #ffffff; box-shadow: 0 0 12px #f59e0b, 0 0 20px #ef4444; transform: scale(1.15); }
+    }
+
+    /* Wooden Arcade Cabinet Frame */
+    .cabinet-frame {
+      background: linear-gradient(135deg, #7c3f1d 0%, #58290f 50%, #3f1b08 100%);
+      border: 5px solid #9a5226;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        inset 0 2px 6px rgba(255, 214, 165, 0.35),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 460 / 740;
+      border-radius: 14px;
+      touch-action: none;
+    }
+
+    /* Tactile Arcade Buttons */
+    .arcade-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s ease;
+    }
+    .arcade-btn:active {
+      transform: translateY(3px);
+    }
+
+    .btn-launch {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      box-shadow: 0 5px 0 #7f1d1d, 0 8px 16px rgba(239, 68, 68, 0.4);
+      border: 2px solid #fca5a5;
+    }
+    .btn-launch:active {
+      box-shadow: 0 2px 0 #7f1d1d, 0 4px 8px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-reset {
+      background: linear-gradient(180deg, #f59e0b 0%, #b45309 100%);
+      box-shadow: 0 4px 0 #78350f, 0 6px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid #fde68a;
+    }
+    .btn-reset:active {
+      box-shadow: 0 1px 0 #78350f;
+    }
+
+    .btn-hero-cfg {
+      background: linear-gradient(180deg, #8b5cf6 0%, #5b21b6 100%);
+      box-shadow: 0 4px 0 #3b0764, 0 6px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid #ddd6fe;
+    }
+    .btn-hero-cfg:active {
+      box-shadow: 0 1px 0 #3b0764;
+    }
+
+    /* Toast Banner Animation */
+    @keyframes popBanner {
+      0% { transform: translate(-50%, -40%) scale(0.5); opacity: 0; }
+      18% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; }
+      28% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      82% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+      100% { transform: translate(-50%, -65%) scale(0.9); opacity: 0; }
+    }
+    .toast-active {
+      animation: popBanner 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes modalPop {
+      0% { transform: scale(0.86); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .modal-pop {
+      animation: modalPop 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body class="px-2 py-2 sm:py-3">
+
+  <!-- Top Vintage Marquee Header -->
+  <header class="w-full max-w-[460px] mb-2">
+    <div class="marquee-board rounded-2xl px-3 py-1.5 flex items-center justify-between">
+      <div class="flex gap-1.5">
+        <span class="marquee-dot"></span>
+        <span class="marquee-dot"></span>
+        <span class="marquee-dot"></span>
+      </div>
+      <h1 class="text-lg sm:text-2xl font-black tracking-wider text-red-700 drop-shadow-[0_1px_0_rgba(255,255,255,0.9)] flex items-center gap-1.5">
+        <span>🌻</span>
+        <span>向日葵彈珠檯</span>
+        <span>🌻</span>
+      </h1>
+      <div class="flex gap-1.5">
+        <span class="marquee-dot"></span>
+        <span class="marquee-dot"></span>
+        <span class="marquee-dot"></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Score & Marble Counter HUD -->
+  <section class="w-full max-w-[460px] grid grid-cols-3 gap-2 mb-2">
+    <div class="bg-amber-950/90 border-2 border-amber-600/70 rounded-xl px-2 py-1.5 text-center shadow-md">
+      <div class="text-[11px] sm:text-xs text-amber-300 font-bold">剩餘彈珠</div>
+      <div class="flex items-center justify-center gap-1 mt-0.5">
+        <span id="marblesLeftDisplay" class="text-lg sm:text-xl font-black text-amber-300">1</span>
+        <button id="addMarblesBtn" title="補充彈珠" class="text-[10px] sm:text-xs bg-amber-600 hover:bg-amber-500 text-white font-bold px-1.5 py-0.5 rounded-md shadow cursor-pointer">+補充</button>
+      </div>
+    </div>
+
+    <div class="bg-amber-950/90 border-2 border-amber-600/70 rounded-xl px-2 py-1.5 text-center shadow-md">
+      <div class="text-[11px] sm:text-xs text-amber-300 font-bold">🏆 大獎次數</div>
+      <div id="jackpotCountDisplay" class="text-lg sm:text-xl font-black text-rose-400 mt-0.5">0</div>
+    </div>
+
+    <div class="bg-amber-950/90 border-2 border-amber-600/70 rounded-xl px-2 py-1.5 text-center shadow-md">
+      <div class="text-[11px] sm:text-xs text-amber-300 font-bold">🍬 獲得糖果</div>
+      <div id="candyCountDisplay" class="text-lg sm:text-xl font-black text-emerald-300 mt-0.5">0</div>
+    </div>
+  </section>
+
+  <!-- Main Pinball Machine Board -->
+  <main class="relative w-full max-w-[460px] flex-1 flex flex-col items-center justify-center">
+    <div id="boardWrapper" class="cabinet-frame w-full rounded-2xl p-2 sm:p-2.5 relative">
+      <canvas id="pinballCanvas"></canvas>
+
+      <!-- Floating Result Toast Overlay -->
+      <div id="resultToast" class="pointer-events-none hidden absolute left-1/2 top-1/2 z-20 px-5 py-3 rounded-2xl border-4 text-center shadow-2xl whitespace-nowrap">
+        <div id="toastEmoji" class="text-3xl sm:text-4xl mb-0.5">🎉</div>
+        <div id="toastText" class="text-xl sm:text-2xl font-black tracking-wide">恭喜中大獎！</div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Control Bar -->
+  <footer class="w-full max-w-[460px] mt-2.5 flex flex-col gap-2">
+    <div class="flex items-center justify-between gap-2">
+      <button id="launchBtn" class="arcade-btn btn-launch flex-1 py-2.5 px-3 rounded-xl text-white font-black text-base sm:text-lg tracking-wider flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>🚀</span>
+        <span id="launchBtnText">發射彈珠 (空白鍵 / 長按蓄力)</span>
+      </button>
+
+      <button id="resetBtn" class="arcade-btn btn-reset py-2.5 px-3 rounded-xl text-amber-950 font-black text-sm sm:text-base flex items-center justify-center gap-1 cursor-pointer">
+        <span>🔄</span>
+        <span>重來</span>
+      </button>
+    </div>
+
+    <div class="flex items-center justify-between gap-1.5">
+      <button id="soundToggleBtn" class="arcade-btn bg-stone-800 hover:bg-stone-700 border border-stone-500 py-1.5 px-2.5 rounded-xl text-amber-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer">
+        <span id="soundIcon">🔊</span>
+        <span id="soundLabel">音效：開</span>
+      </button>
+
+      <button id="bgmToggleBtn" class="arcade-btn bg-amber-900 hover:bg-amber-800 border border-amber-500 py-1.5 px-2.5 rounded-xl text-amber-100 font-bold text-xs sm:text-sm flex items-center justify-center gap-1 cursor-pointer">
+        <span id="bgmIcon">🎵</span>
+        <span id="bgmLabel">音樂：開</span>
+      </button>
+
+      <button id="openHeroModalBtn" class="arcade-btn btn-hero-cfg flex-1 py-1.5 px-3 rounded-xl text-white font-black text-xs sm:text-sm flex items-center justify-center gap-1.5 cursor-pointer">
+        <span>🦸</span>
+        <span>神祕幫手與魔王設定 🔒</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- QUIZ CHALLENGE MODAL (Hero Ultimate & Boss Xiao Wu 3-Streak Battle)    -->
+  <!-- ===================================================================== -->
+  <div id="quizModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div id="quizModalCard" class="modal-pop w-full max-w-[440px] rounded-3xl border-4 border-amber-400 bg-gradient-to-b from-amber-950 via-stone-900 to-amber-950 p-4 sm:p-5 text-amber-50 shadow-2xl">
+      <!-- Top Header with Character Portrait + Role Title + Boss Hearts -->
+      <div class="flex items-center gap-3 pb-3 border-b border-amber-600/50">
+        <div id="quizPortraitBox" class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-300 shrink-0 bg-stone-800 shadow-lg"></div>
+        <div class="flex-1 min-w-0">
+          <div id="quizBadgeTag" class="inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-500 text-amber-950 mb-1">✨ 必殺技問答解鎖 ✨</div>
+          <div id="quizRoleName" class="text-base sm:text-lg font-black text-amber-200 truncate">神祕幫手</div>
+          <div id="quizSubStatus" class="text-xs text-amber-100/80 font-bold mt-0.5">答對才能順利發出大招！</div>
+        </div>
+        <!-- Boss Hearts (Hidden during normal Hero Quiz) -->
+        <div id="quizBossHeartsBox" class="hidden flex flex-col items-end shrink-0">
+          <div class="text-[10px] font-bold text-red-300">魔王護盾</div>
+          <div id="quizBossHearts" class="text-lg tracking-tighter">❤️❤️❤️</div>
+          <div id="quizBossStreakText" class="text-[11px] font-black text-amber-300">連對 0 / 3</div>
+        </div>
+      </div>
+
+      <!-- Subject Pill + Question Box -->
+      <div class="mt-3 bg-black/45 border-2 border-amber-500/40 rounded-2xl p-3.5 text-center">
+        <div class="flex items-center justify-center gap-2 mb-2">
+          <span id="quizSubjectTag" class="text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100">📐 數學面積題</span>
+        </div>
+        <div id="quizQuestionText" class="text-lg sm:text-xl font-black text-white leading-snug">
+          長方形面積 ＝ ？
+        </div>
+      </div>
+
+      <!-- 2-Choice Answer Buttons -->
+      <div class="mt-3.5 grid grid-cols-1 gap-2.5">
+        <button id="quizOptBtn0" type="button" class="arcade-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-sky-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 border-2 border-sky-300 text-white font-black text-base sm:text-lg shadow-lg flex items-center justify-between cursor-pointer">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/20 text-sm font-black shrink-0">1</span>
+          <span id="quizOptText0" class="flex-1 text-center px-2">選項 A</span>
+          <span class="w-7 shrink-0"></span>
+        </button>
+
+        <button id="quizOptBtn1" type="button" class="arcade-btn w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-700 hover:from-amber-500 hover:to-orange-600 border-2 border-amber-300 text-white font-black text-base sm:text-lg shadow-lg flex items-center justify-between cursor-pointer">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-full bg-white/20 text-sm font-black shrink-0">2</span>
+          <span id="quizOptText1" class="flex-1 text-center px-2">選項 B</span>
+          <span class="w-7 shrink-0"></span>
+        </button>
+      </div>
+
+      <!-- Instant Feedback Banner -->
+      <div id="quizFeedbackBox" class="hidden mt-3 rounded-2xl p-3 text-center font-black text-sm sm:text-base border-2"></div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- PASSWORD LOCK MODAL FOR ADMIN SETTINGS                                -->
+  <!-- ===================================================================== -->
+  <div id="passwordModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop w-full max-w-[340px] rounded-2xl border-2 border-amber-400 bg-amber-950 p-5 text-amber-50 shadow-2xl text-center">
+      <div class="text-3xl mb-1">🔐</div>
+      <h2 class="text-lg font-black text-amber-300 mb-1">老師／家長管理驗證</h2>
+      <p class="text-xs text-amber-200/80 mb-3">請輸入老師／家長專屬管理密碼</p>
+      <input id="passwordInput" type="password" inputmode="numeric" maxlength="12" class="w-full px-3 py-2 rounded-xl bg-amber-900/90 border border-amber-500 text-center text-lg font-black tracking-widest text-white mb-2" placeholder="輸入密碼" />
+      <div id="passwordErrorMsg" class="hidden text-xs font-bold text-rose-400 mb-2">❌ 密碼錯誤，請再試一次！</div>
+      <div class="flex gap-2 mt-2">
+        <button id="cancelPasswordBtn" type="button" class="flex-1 py-2 rounded-xl bg-stone-700 hover:bg-stone-600 font-bold text-sm cursor-pointer">取消</button>
+        <button id="confirmPasswordBtn" type="button" class="flex-1 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-amber-950 font-black text-sm cursor-pointer">解鎖進入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MYSTERY HEROES & BOSS SETTINGS MODAL                                  -->
+  <!-- ===================================================================== -->
+  <div id="heroSettingsModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="modal-pop w-full max-w-[460px] max-h-[90vh] overflow-y-auto rounded-2xl border-2 border-amber-400 bg-amber-950 p-4 text-amber-50 shadow-2xl flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b border-amber-700 pb-2">
+        <h2 class="text-base sm:text-lg font-black text-amber-300">🦸 神祕幫手、題庫與魔王設定</h2>
+        <button id="closeHeroModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-xs font-bold cursor-pointer">✕ 關閉</button>
+      </div>
+
+      <!-- Quiz & Global Options -->
+      <div class="bg-amber-900/50 border border-amber-700/70 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs sm:text-sm font-black text-amber-200">🧠 發大招前問答挑戰</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="quizEnabledCheckbox" type="checkbox" class="w-4 h-4 accent-amber-400" checked />
+            <span class="text-xs font-bold">啟用問答</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs font-bold text-amber-200">📚 出題科目範圍：</span>
+          <select id="quizSubjectSelect" class="px-2.5 py-1 rounded-lg bg-amber-950 border border-amber-600 text-xs font-bold text-white">
+            <option value="all">綜合出題（數學86＋國語84）</option>
+            <option value="math">只出數學（五上圖形面積 86題）</option>
+            <option value="chinese">只出國語（五上7~12課生字 84題）</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between pt-1 border-t border-amber-800/60">
+          <span class="text-xs font-bold text-amber-200">🪄 精靈圖自動去除白底</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input id="autoRemoveBgCheckbox" type="checkbox" class="w-4 h-4 accent-emerald-400" checked />
+            <span class="text-xs font-bold text-emerald-300">自動去背（保留白西裝）</span>
+          </label>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-amber-800/60">
+          <span class="text-xs font-bold text-amber-200">🔑 變更管理密碼：</span>
+          <input id="newPasswordInput" type="password" maxlength="12" class="w-28 px-2 py-1 rounded-lg bg-amber-950 border border-amber-600 text-xs text-center font-bold text-white" placeholder="輸入新密碼" />
+        </div>
+      </div>
+
+      <!-- Quick Probability Preset Buttons -->
+      <div class="flex items-center justify-between gap-1.5 bg-amber-900/40 p-2 rounded-xl border border-amber-800">
+        <span class="text-xs font-bold text-amber-200">⚡ 四位幫手出場率：</span>
+        <div class="flex gap-1">
+          <button type="button" data-preset-prob="0" class="preset-prob-btn px-2 py-1 rounded bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">關閉 0%</button>
+          <button type="button" data-preset-prob="40" class="preset-prob-btn px-2 py-1 rounded bg-amber-600 hover:bg-amber-500 text-[11px] font-black cursor-pointer">預設 40%</button>
+          <button type="button" data-preset-prob="100" class="preset-prob-btn px-2 py-1 rounded bg-rose-700 hover:bg-rose-600 text-[11px] font-bold cursor-pointer">必出 100%</button>
+        </div>
+      </div>
+
+      <!-- CHRISTMAS HERO: SANTA XIN-XIN -->
+      <div class="bg-gradient-to-br from-red-950/80 to-emerald-950/75 border-2 border-red-400/80 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewXinxinBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-yellow-300 shrink-0 bg-red-950"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-yellow-300 text-sm">🎅 聖誕限定：聖誕小馨馨（發射時觸發・一顆變兩顆）</div>
+            <div id="statusXinxinText" class="text-[11px] text-amber-200/80 truncate"></div>
+            <div id="statusXinxinSheetText" class="text-[11px] text-emerald-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-yellow-200 shrink-0">發射觸發率：</span>
+          <input id="probXinxinSlider" type="range" min="0" max="100" value="50" class="flex-1 accent-red-400" />
+          <span id="probXinxinVal" class="text-xs font-black text-yellow-300 w-10 text-right">50%</span>
+        </div>
+        <input id="speechXinxinInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950/90 border border-red-600 text-xs text-white" placeholder="輸入聖誕小馨馨登場台詞" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-red-700 hover:bg-red-600 text-[11px] font-bold">
+            📷 上傳頭像 <input id="uploadXinxin" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[11px] font-bold">
+            🎞️ 上傳4格精靈圖 <input id="uploadXinxinSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadXinxinSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold cursor-pointer">⬇️ 下載去背PNG</button>
+          <button id="resetXinxinImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testXinxinBtn" type="button" class="px-2.5 py-1 rounded-lg bg-gradient-to-r from-red-500 to-emerald-500 hover:from-red-400 hover:to-emerald-400 text-white text-[11px] font-black ml-auto cursor-pointer">🛷 預覽聖誕小馨馨</button>
+        </div>
+      </div>
+
+      <!-- FINAL BOSS: XIAO WU -->
+      <div class="bg-red-950/75 border-2 border-red-500/80 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewXiaowuBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-red-400 shrink-0 bg-slate-900"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-red-300 text-sm">👹 終極關卡：大魔王－小武（大獎前攔截・連對3題擊破）</div>
+            <div id="statusXiaowuText" class="text-[11px] text-amber-200/80 truncate"></div>
+            <div id="statusXiaowuSheetText" class="text-[11px] text-red-200/80 truncate"></div>
+            <div id="statusXiaowuCrySheetText" class="text-[11px] text-sky-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-red-200 shrink-0">攔截機率：</span>
+          <input id="probXiaowuSlider" type="range" min="0" max="100" value="60" class="flex-1 accent-red-500" />
+          <span id="probXiaowuVal" class="text-xs font-black text-red-300 w-10 text-right">60%</span>
+        </div>
+        <input id="speechXiaowuInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950/90 border border-red-700 text-xs text-white" placeholder="輸入大魔王小武登場嗆聲台詞" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-red-800 hover:bg-red-700 text-[11px] font-bold">
+            📷 上傳魔王頭像 <input id="uploadXiaowu" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-stone-800 hover:bg-stone-700 text-[11px] font-bold">
+            🎞️ 上傳大招精靈圖 <input id="uploadXiaowuSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadXiaowuSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold cursor-pointer">⬇️ 大招去背PNG</button>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-sky-800 hover:bg-sky-700 text-[11px] font-bold">
+            😭 上傳哭哭精靈圖 <input id="uploadXiaowuCrySheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadXiaowuCrySheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-[11px] font-bold cursor-pointer">⬇️ 哭哭去背PNG</button>
+          <button id="resetXiaowuImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-800 hover:bg-amber-700 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testXiaowuBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-[11px] font-black ml-auto cursor-pointer">👹 預覽大魔王</button>
+        </div>
+      </div>
+
+      <!-- HERO 1: RUI -->
+      <div class="bg-amber-900/45 border border-amber-700 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewRuiBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-amber-400 shrink-0 bg-amber-950"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-amber-300 text-sm">🌻 主角 1：小睿睿（掉進「再加油」觸發）</div>
+            <div id="statusRuiText" class="text-[11px] text-amber-200/80 truncate"></div>
+            <div id="statusRuiSheetText" class="text-[11px] text-emerald-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-amber-200 shrink-0">出場機率：</span>
+          <input id="probRuiSlider" type="range" min="0" max="100" value="40" class="flex-1 accent-amber-400" />
+          <span id="probRuiVal" class="text-xs font-black text-amber-300 w-10 text-right">40%</span>
+        </div>
+        <input id="speechRuiInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950 border border-amber-700 text-xs text-white" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-600 text-[11px] font-bold">
+            📷 上傳頭像 <input id="uploadRui" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[11px] font-bold">
+            🎞️ 上傳4格精靈圖 <input id="uploadRuiSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadRuiSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold cursor-pointer">⬇️ 下載去背PNG</button>
+          <button id="resetRuiImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testRuiBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-amber-950 text-[11px] font-black ml-auto cursor-pointer">🎬 預覽小睿睿</button>
+        </div>
+      </div>
+
+      <!-- HERO 2: QING -->
+      <div class="bg-sky-950/55 border border-sky-700 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewQingBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-sky-400 shrink-0 bg-sky-950"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-sky-300 text-sm">⚡ 主角 2：小晴（掉進「再加油」觸發）</div>
+            <div id="statusQingText" class="text-[11px] text-sky-200/80 truncate"></div>
+            <div id="statusQingSheetText" class="text-[11px] text-emerald-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-sky-200 shrink-0">出場機率：</span>
+          <input id="probQingSlider" type="range" min="0" max="100" value="40" class="flex-1 accent-sky-400" />
+          <span id="probQingVal" class="text-xs font-black text-sky-300 w-10 text-right">40%</span>
+        </div>
+        <input id="speechQingInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950 border border-sky-700 text-xs text-white" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-sky-700 hover:bg-sky-600 text-[11px] font-bold">
+            📷 上傳頭像 <input id="uploadQing" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[11px] font-bold">
+            🎞️ 上傳4格精靈圖 <input id="uploadQingSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadQingSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold cursor-pointer">⬇️ 下載去背PNG</button>
+          <button id="resetQingImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testQingBtn" type="button" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-sky-950 text-[11px] font-black ml-auto cursor-pointer">🎬 預覽小晴</button>
+        </div>
+      </div>
+
+      <!-- HERO 3: CHENG -->
+      <div class="bg-rose-950/55 border border-rose-700 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewChengBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-rose-400 shrink-0 bg-rose-950"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-rose-300 text-sm">🌹 主角 3：呈呈（掉進「糖果1個」觸發）</div>
+            <div id="statusChengText" class="text-[11px] text-rose-200/80 truncate"></div>
+            <div id="statusChengSheetText" class="text-[11px] text-emerald-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-rose-200 shrink-0">出場機率：</span>
+          <input id="probChengSlider" type="range" min="0" max="100" value="40" class="flex-1 accent-rose-400" />
+          <span id="probChengVal" class="text-xs font-black text-rose-300 w-10 text-right">40%</span>
+        </div>
+        <input id="speechChengInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950 border border-rose-700 text-xs text-white" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-rose-700 hover:bg-rose-600 text-[11px] font-bold">
+            📷 上傳頭像 <input id="uploadCheng" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[11px] font-bold">
+            🎞️ 上傳4格精靈圖 <input id="uploadChengSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadChengSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold cursor-pointer">⬇️ 下載去背PNG</button>
+          <button id="resetChengImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testChengBtn" type="button" class="px-2.5 py-1 rounded-lg bg-rose-500 hover:bg-rose-400 text-rose-950 text-[11px] font-black ml-auto cursor-pointer">🎬 預覽呈呈</button>
+        </div>
+      </div>
+
+      <!-- HERO 4: YOUYOU -->
+      <div class="bg-emerald-950/60 border border-emerald-600 rounded-xl p-3 flex flex-col gap-2">
+        <div class="flex items-center gap-3">
+          <div id="previewYouyouBox" class="w-14 h-14 rounded-full overflow-hidden border-2 border-lime-400 shrink-0 bg-emerald-950"></div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-lime-300 text-sm">🌀 主角 4：佑佑（掉進「糖果2個」觸發）</div>
+            <div id="statusYouyouText" class="text-[11px] text-lime-200/80 truncate"></div>
+            <div id="statusYouyouSheetText" class="text-[11px] text-emerald-200/80 truncate"></div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-lime-200 shrink-0">出場機率：</span>
+          <input id="probYouyouSlider" type="range" min="0" max="100" value="40" class="flex-1 accent-lime-400" />
+          <span id="probYouyouVal" class="text-xs font-black text-lime-300 w-10 text-right">40%</span>
+        </div>
+        <input id="speechYouyouInput" type="text" class="w-full px-2.5 py-1.5 rounded-lg bg-amber-950 border border-lime-700 text-xs text-white" />
+        <div class="flex flex-wrap gap-1.5">
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold">
+            📷 上傳頭像 <input id="uploadYouyou" type="file" accept="image/*" class="hidden" />
+          </label>
+          <label class="cursor-pointer px-2.5 py-1 rounded-lg bg-indigo-700 hover:bg-indigo-600 text-[11px] font-bold">
+            🎞️ 上傳4格精靈圖 <input id="uploadYouyouSheet" type="file" accept="image/*" class="hidden" />
+          </label>
+          <button id="downloadYouyouSheetBtn" type="button" class="px-2.5 py-1 rounded-lg bg-lime-700 hover:bg-lime-600 text-[11px] font-bold cursor-pointer">⬇️ 下載去背PNG</button>
+          <button id="resetYouyouImgBtn" type="button" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-[11px] font-bold cursor-pointer">恢復預設</button>
+          <button id="testYouyouBtn" type="button" class="px-2.5 py-1 rounded-lg bg-lime-400 hover:bg-lime-300 text-emerald-950 text-[11px] font-black ml-auto cursor-pointer">🎬 預覽佑佑</button>
+        </div>
+      </div>
+
+      <button id="saveHeroSettingsBtn" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 text-amber-950 font-black text-sm shadow-lg cursor-pointer">
+        💾 儲存所有設定
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // 1. BUILT-IN QUIZ BANK (86 MATH AREA + 84 GRADE-5 CHINESE = 170 QUESTIONS)
+      // =========================================================================
+      const BUILTIN_QUIZ_BANK = {
+        math: [
+          { q: '長方形面積 ＝ ？', a: '長 × 寬', b: '（長 ＋ 寬）× 2' },
+          { q: '正方形面積 ＝ ？', a: '邊長 × 邊長', b: '邊長 × 4' },
+          { q: '平行四邊形面積 ＝ ？', a: '底 × 高', b: '底 × 高 ÷ 2' },
+          { q: '三角形面積 ＝ ？', a: '底 × 高 ÷ 2', b: '底 × 高' },
+          { q: '梯形面積 ＝ ？', a: '（上底＋下底）× 高 ÷ 2', b: '（上底＋下底）× 高' },
+          { q: '梯形面積公式裡，上底和下底要先怎麼算？', a: '相加（上底＋下底）', b: '相乘（上底×下底）' },
+          { q: '「（長＋寬）× 2」算的是長方形的什麼？', a: '周長', b: '面積' },
+          { q: '「邊長 × 4」算的是正方形的什麼？', a: '周長', b: '面積' },
+          { q: '哪一個圖形算面積「需要 ÷ 2」？', a: '三角形', b: '平行四邊形' },
+          { q: '哪一個圖形算面積「需要 ÷ 2」？', a: '梯形', b: '長方形' },
+          { q: '哪一個圖形算面積「不需要 ÷ 2」？', a: '平行四邊形', b: '梯形' },
+          { q: '哪一個圖形算面積「不需要 ÷ 2」？', a: '平行四邊形', b: '三角形' },
+          { q: '「（上底＋下底）× 高 ÷ 2」是哪個圖形的面積公式？', a: '梯形', b: '平行四邊形' },
+          { q: '「底 × 高」是哪個圖形的面積公式？', a: '平行四邊形', b: '三角形' },
+          { q: '「底 × 高 ÷ 2」是哪個圖形的面積公式？', a: '三角形', b: '平行四邊形' },
+          { q: '「長 × 寬」是哪個圖形的面積公式？', a: '長方形', b: '梯形' },
+          { q: '「邊長 × 邊長」是哪個圖形的面積公式？', a: '正方形', b: '長方形' },
+          { q: '算面積時，圖形的「底」和「高」一定要什麼關係？', a: '互相垂直', b: '互相平行' },
+          { q: '平行四邊形的「高」有幾條（可以畫在任何位置）？', a: '無限多條', b: '只能畫 1 條' },
+          { q: '三角形的「高」一定要畫在三角形裡面嗎？', a: '不一定，鈍角三角形可能在外面', b: '一定要在裡面' },
+          { q: '梯形的「上底」和「下底」是什麼關係？', a: '互相平行', b: '互相垂直' },
+          { q: '兩個「等底等高」的三角形，面積會怎麼樣？', a: '一樣大', b: '形狀不同就不一樣大' },
+          { q: '兩個「等底等高」的平行四邊形，面積會怎麼樣？', a: '一樣大', b: '斜度不同就不一樣大' },
+          { q: '等底等高的「三角形」面積是「平行四邊形」的幾倍？', a: '一半（1/2 倍）', b: '2 倍' },
+          { q: '等底等高的「平行四邊形」面積是「三角形」的幾倍？', a: '2 倍', b: '一樣大' },
+          { q: '兩個完全一樣的梯形，可以拼成一個什麼圖形？', a: '平行四邊形', b: '三角形' },
+          { q: '兩個完全一樣的三角形，可以拼成一個什麼圖形？', a: '平行四邊形', b: '梯形' },
+          { q: '長方形的長和寬都是公分，面積單位是什麼？', a: '平方公分', b: '公分' },
+          { q: '操場長和寬都是公尺，面積單位是什麼？', a: '平方公尺', b: '公尺' },
+          { q: '1 平方公尺等於多少平方公分？', a: '10000 平方公分', b: '100 平方公分' },
+          { q: '平行四邊形的底變 2 倍、高不變，面積變幾倍？', a: '2 倍', b: '4 倍' },
+          { q: '平行四邊形的底變 3 倍、高不變，面積變幾倍？', a: '3 倍', b: '6 倍' },
+          { q: '平行四邊形的底和高都變 2 倍，面積變幾倍？', a: '4 倍', b: '2 倍' },
+          { q: '三角形的底不變、高變 2 倍，面積變幾倍？', a: '2 倍', b: '不變' },
+          { q: '三角形的底變 2 倍、高也變 2 倍，面積變幾倍？', a: '4 倍', b: '2 倍' },
+          { q: '正方形的邊長變 2 倍，面積會變幾倍？', a: '4 倍', b: '2 倍' },
+          { q: '正方形的邊長變 3 倍，面積會變幾倍？', a: '9 倍', b: '3 倍' },
+          { q: '梯形的上底＋下底不變、高變 2 倍，面積變幾倍？', a: '2 倍', b: '4 倍' },
+          { q: '長方形：長 8、寬 5，面積是多少？', a: '40', b: '26' },
+          { q: '長方形：長 9、寬 4，面積是多少？', a: '36', b: '26' },
+          { q: '長方形：長 12、寬 5，面積是多少？', a: '60', b: '34' },
+          { q: '長方形：長 7、寬 6，面積是多少？', a: '42', b: '26' },
+          { q: '長方形：長 15、寬 4，面積是多少？', a: '60', b: '38' },
+          { q: '正方形：邊長 6，面積是多少？', a: '36', b: '24' },
+          { q: '正方形：邊長 7，面積是多少？', a: '49', b: '28' },
+          { q: '正方形：邊長 8，面積是多少？', a: '64', b: '32' },
+          { q: '正方形：邊長 9，面積是多少？', a: '81', b: '36' },
+          { q: '正方形：邊長 10，面積是多少？', a: '100', b: '40' },
+          { q: '平行四邊形：底 7、高 4，面積是多少？', a: '28', b: '14' },
+          { q: '平行四邊形：底 9、高 5，面積是多少？', a: '45', b: '22.5' },
+          { q: '平行四邊形：底 8、高 6，面積是多少？', a: '48', b: '24' },
+          { q: '平行四邊形：底 12、高 3，面積是多少？', a: '36', b: '18' },
+          { q: '平行四邊形：底 11、高 6，面積是多少？', a: '66', b: '33' },
+          { q: '平行四邊形：底 15、高 4，面積是多少？', a: '60', b: '30' },
+          { q: '平行四邊形：底 6、高 9，面積是多少？', a: '54', b: '27' },
+          { q: '平行四邊形：底 10、高 7，面積是多少？', a: '70', b: '35' },
+          { q: '三角形：底 8、高 5，面積是多少？', a: '20', b: '40' },
+          { q: '三角形：底 10、高 6，面積是多少？', a: '30', b: '60' },
+          { q: '三角形：底 6、高 4，面積是多少？', a: '12', b: '24' },
+          { q: '三角形：底 12、高 5，面積是多少？', a: '30', b: '60' },
+          { q: '三角形：底 9、高 4，面積是多少？', a: '18', b: '36' },
+          { q: '三角形：底 7、高 6，面積是多少？', a: '21', b: '42' },
+          { q: '三角形：底 14、高 3，面積是多少？', a: '21', b: '42' },
+          { q: '三角形：底 8、高 8，面積是多少？', a: '32', b: '64' },
+          { q: '直角三角形兩股長 6 和 8，面積是多少？', a: '24', b: '48' },
+          { q: '直角三角形兩股長 5 和 8，面積是多少？', a: '20', b: '40' },
+          { q: '梯形：上底 3、下底 5、高 4，面積是多少？', a: '16', b: '32' },
+          { q: '梯形：上底 4、下底 6、高 5，面積是多少？', a: '25', b: '50' },
+          { q: '梯形：上底 2、下底 6、高 5，面積是多少？', a: '20', b: '40' },
+          { q: '梯形：上底 5、下底 7、高 4，面積是多少？', a: '24', b: '48' },
+          { q: '梯形：上底 3、下底 7、高 6，面積是多少？', a: '30', b: '60' },
+          { q: '梯形：上底 4、下底 8、高 3，面積是多少？', a: '18', b: '36' },
+          { q: '梯形：上底 6、下底 10、高 5，面積是多少？', a: '40', b: '80' },
+          { q: '梯形：上底 2、下底 8、高 7，面積是多少？', a: '35', b: '70' },
+          { q: '正方形面積是 25，邊長是多少？', a: '5', b: '6.25' },
+          { q: '正方形面積是 49，邊長是多少？', a: '7', b: '12' },
+          { q: '正方形面積是 81，邊長是多少？', a: '9', b: '20' },
+          { q: '長方形面積 36、長 9，寬是多少？', a: '4', b: '9' },
+          { q: '平行四邊形面積 40、底 8，高是多少？', a: '5', b: '10' },
+          { q: '平行四邊形面積 54、高 6，底是多少？', a: '9', b: '18' },
+          { q: '三角形面積 20、底 8，高是多少？', a: '5', b: '2.5' },
+          { q: '三角形面積 24、底 6，高是多少？', a: '8', b: '4' },
+          { q: '三角形面積 30、高 6，底是多少？', a: '10', b: '5' },
+          { q: '三角形面積 18、高 9，底是多少？', a: '4', b: '2' },
+          { q: '梯形面積 20、上底 3、下底 7，高是多少？', a: '4', b: '2' },
+          { q: '梯形面積 30、上底 4、下底 6，高是多少？', a: '6', b: '3' }
+        ],
+        chinese: [
+          { q: '哪一個詞語寫法正確？', a: '玻璃', b: '波璃' },
+          { q: '哪一個詞語寫法正確？', a: '魚鱗', b: '魚鄰' },
+          { q: '哪一個詞語寫法正確？', a: '一棟大樓', b: '一東大樓' },
+          { q: '哪一個詞語寫法正確？', a: '磁鐵', b: '滋鐵' },
+          { q: '哪一個詞語寫法正確？', a: '描繪', b: '描會' },
+          { q: '哪一個詞語寫法正確？', a: '遺忘', b: '遣忘' },
+          { q: '哪一個詞語寫法正確？', a: '堅強', b: '豎強' },
+          { q: '哪一個詞語寫法正確？', a: '生薑', b: '生疆' },
+          { q: '「弧形」的「弧」怎麼念？', a: 'ㄏㄨˊ', b: 'ㄍㄨ' },
+          { q: '「瞪大眼睛」的「瞪」怎麼念？', a: 'ㄉㄥˋ', b: 'ㄉㄥ' },
+          { q: '「旗杆」的「杆」怎麼念？', a: 'ㄍㄢˇ', b: 'ㄏㄢˋ' },
+          { q: '「天寒地凍，降下白（　）」要填哪個字？', a: '霜', b: '箱' },
+          { q: '「一望無（　）」括號裡要填哪個字？', a: '際', b: '祭' },
+          { q: '「聖」的部首是什麼？', a: '耳部', b: '王部' },
+          { q: '哪一個詞語寫法正確？', a: '向日葵', b: '向日癸' },
+          { q: '哪一個詞語寫法正確？', a: '濃稠', b: '濃綢' },
+          { q: '哪一個詞語寫法正確？', a: '旋律', b: '旅律' },
+          { q: '哪一個詞語寫法正確？', a: '辣椒', b: '辣叔' },
+          { q: '哪一個詞語寫法正確？', a: '蒜頭', b: '算頭' },
+          { q: '哪一個詞語寫法正確？', a: '橡皮筋', b: '橡皮斤' },
+          { q: '哪一個詞語寫法正確？', a: '抵抗', b: '抵坑' },
+          { q: '哪一個詞語寫法正確？', a: '扁平', b: '偏平' },
+          { q: '「鮭魚」的「鮭」怎麼念？', a: 'ㄍㄨㄟ', b: 'ㄨㄚ' },
+          { q: '「旋律」的「旋」怎麼念？', a: 'ㄒㄩㄢˊ', b: 'ㄒㄩㄢˋ' },
+          { q: '「濃稠」的「稠」怎麼念？', a: 'ㄔㄡˊ', b: 'ㄓㄡ' },
+          { q: '「海螺」的「螺」怎麼念？', a: 'ㄌㄨㄛˊ', b: 'ㄌㄟˇ' },
+          { q: '「香氣（　）鼻」括號裡要填哪個字？', a: '撲', b: '僕' },
+          { q: '「男子（　）」括號裡要填哪個字？', a: '漢', b: '汗' },
+          { q: '哪一個詞語寫法正確？', a: '翻譯', b: '翻澤' },
+          { q: '哪一個詞語寫法正確？', a: '硬幣', b: '硬蔽' },
+          { q: '哪一個詞語寫法正確？', a: '賺錢', b: '嫌錢' },
+          { q: '哪一個詞語寫法正確？', a: '鄰居', b: '鱗居' },
+          { q: '哪一個詞語寫法正確？', a: '購買', b: '溝買' },
+          { q: '哪一個詞語寫法正確？', a: '協助', b: '脅助' },
+          { q: '哪一個詞語寫法正確？', a: '捐款', b: '捐軟' },
+          { q: '哪一個詞語寫法正確？', a: '基礎', b: '期礎' },
+          { q: '「藉口」的「藉」怎麼念？', a: 'ㄐㄧㄝˋ', b: 'ㄐㄧˊ' },
+          { q: '「販售」的「售」怎麼念？', a: 'ㄕㄡˋ', b: 'ㄕㄡ' },
+          { q: '「諸位」的「諸」怎麼念？', a: 'ㄓㄨ', b: 'ㄓㄜˇ' },
+          { q: '「採（　）記者」括號裡要填哪個字？', a: '訪', b: '仿' },
+          { q: '「（　）掘寶藏」括號裡要填哪個字？', a: '挖', b: '究' },
+          { q: '「足夠」的「夠」右邊是什麼字？', a: '多', b: '夕' },
+          { q: '哪一個詞語寫法正確？', a: '彆扭', b: '別扭' },
+          { q: '哪一個詞語寫法正確？', a: '友誼', b: '友宜' },
+          { q: '哪一個詞語寫法正確？', a: '光明磊落', b: '光明壘落' },
+          { q: '哪一個詞語寫法正確？', a: '悠閒', b: '悠閉' },
+          { q: '哪一個詞語寫法正確？', a: '規勸', b: '規觀' },
+          { q: '哪一個詞語寫法正確？', a: '訊息', b: '迅息' },
+          { q: '哪一個詞語寫法正確？', a: '畢竟', b: '華竟' },
+          { q: '哪一個詞語寫法正確？', a: '鐵鍋', b: '鐵過' },
+          { q: '「究竟」的「究」怎麼念？', a: 'ㄐㄧㄡˋ', b: 'ㄐㄧㄡ' },
+          { q: '「友誼」的「誼」怎麼念？', a: 'ㄧˋ', b: 'ㄧˊ' },
+          { q: '「聯繫」的「繫」怎麼念？', a: 'ㄒㄧˋ', b: 'ㄐㄧˋ' },
+          { q: '「彆扭」的「彆」怎麼念？', a: 'ㄅㄧㄝˋ', b: 'ㄅㄧㄝˊ' },
+          { q: '「（　）心害怕」括號裡要填哪個字？', a: '擔', b: '膽' },
+          { q: '「罵」的部首是什麼？', a: '网部', b: '馬部' },
+          { q: '哪一個詞語寫法正確？', a: '恍然大悟', b: '慌然大悟' },
+          { q: '「黯然神傷」的「黯」怎麼念？', a: 'ㄢˋ', b: 'ㄧㄣ' },
+          { q: '哪一個詞語寫法正確？', a: '祈禱', b: '祈濤' },
+          { q: '哪一個詞語寫法正確？', a: '保衛', b: '保為' },
+          { q: '哪一個詞語寫法正確？', a: '炫耀', b: '眩耀' },
+          { q: '哪一個詞語寫法正確？', a: '驚訝', b: '驚牙' },
+          { q: '哪一個詞語寫法正確？', a: '消逝', b: '消折' },
+          { q: '哪一個詞語寫法正確？', a: '鬍鬚', b: '胡鬚' },
+          { q: '「瀑布」的「瀑」怎麼念？', a: 'ㄆㄨˋ', b: 'ㄅㄠˋ' },
+          { q: '「炫耀」的「炫」怎麼念？', a: 'ㄒㄩㄢˋ', b: 'ㄒㄩㄢˊ' },
+          { q: '「輕盈」的「盈」怎麼念？', a: 'ㄧㄥˊ', b: 'ㄋㄞˇ' },
+          { q: '「昂首闊步」的「昂」怎麼念？', a: 'ㄤˊ', b: 'ㄧㄤˇ' },
+          { q: '「（　）頭喪氣」括號裡要填哪個字？', a: '垂', b: '睡' },
+          { q: '「盈」的部首是什麼？', a: '皿部', b: '乃部' },
+          { q: '哪一個詞語寫法正確？', a: '敏銳', b: '敏悅' },
+          { q: '哪一個詞語寫法正確？', a: '繚繞', b: '瞭繞' },
+          { q: '哪一個詞語寫法正確？', a: '山澗', b: '山間' },
+          { q: '哪一個詞語寫法正確？', a: '鳥鳴', b: '鳥嗚' },
+          { q: '哪一個詞語寫法正確？', a: '猿啼', b: '猿帝' },
+          { q: '哪一個詞語寫法正確？', a: '赦免', b: '赤免' },
+          { q: '哪一個詞語寫法正確？', a: '煩惱', b: '頁惱' },
+          { q: '哪一個詞語寫法正確？', a: '桂花', b: '掛花' },
+          { q: '「山澗」的「澗」怎麼念？', a: 'ㄐㄧㄢˋ', b: 'ㄐㄧㄢ' },
+          { q: '「繚繞」的「繚」怎麼念？', a: 'ㄌㄧㄠˊ', b: 'ㄌㄧㄠˇ' },
+          { q: '「赦免」的「赦」怎麼念？', a: 'ㄕㄜˋ', b: 'ㄔˋ' },
+          { q: '「猿啼」的「啼」怎麼念？', a: 'ㄊㄧˊ', b: 'ㄉㄧˋ' },
+          { q: '「歸」的部首是什麼？', a: '止部', b: '帚部' },
+          { q: '「辭」的部首是什麼？', a: '辛部', b: '舌部' }
+        ]
+      };
+
+      function getActiveQuizBank() {
+        if (window.QUIZ_BANK && Array.isArray(window.QUIZ_BANK.math) && Array.isArray(window.QUIZ_BANK.chinese)) {
+          return window.QUIZ_BANK;
+        }
+        return BUILTIN_QUIZ_BANK;
+      }
+
+      const quizDeckCache = { all: [], math: [], chinese: [] };
+      function drawQuizQuestion(subjectMode) {
+        const mode = subjectMode || helperConfig.quizSubject || 'all';
+        const bank = getActiveQuizBank();
+        if (!quizDeckCache[mode] || quizDeckCache[mode].length === 0) {
+          let pool = [];
+          if (mode === 'math') {
+            pool = bank.math.map(item => ({ ...item, subject: 'math' }));
+          } else if (mode === 'chinese') {
+            pool = bank.chinese.map(item => ({ ...item, subject: 'chinese' }));
+          } else {
+            pool = [
+              ...bank.math.map(item => ({ ...item, subject: 'math' })),
+              ...bank.chinese.map(item => ({ ...item, subject: 'chinese' }))
+            ];
+          }
+          for (let i = pool.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [pool[i], pool[j]] = [pool[j], pool[i]];
+          }
+          quizDeckCache[mode] = pool;
+        }
+        const picked = quizDeckCache[mode].pop();
+        const swap = Math.random() < 0.5;
+        return {
+          q: picked.q,
+          subject: picked.subject,
+          correctAnswer: picked.a,
+          options: swap ? [picked.b, picked.a] : [picked.a, picked.b],
+          correctIdx: swap ? 1 : 0
+        };
+      }
+
+      // =========================================================================
+      // 2. CORE CONSTANTS & CHARACTER ASSET PATHS
+      // =========================================================================
+      const MAX_MARBLES = 1;
+      const STORAGE_KEY = 'sunflower_pinball_config_v6';
+      const HERO_IDS = ['rui', 'qing', 'cheng', 'youyou', 'xiaowu', 'xinxin'];
+
+      const LOCAL_IMG_PATHS = {
+        rui: ['img/rui.png', 'img/rui.jpg', 'img/rui.jpeg', 'img/rui.webp', 'img/p5睿1.jpg'],
+        qing: ['img/qing.png', 'img/qing.jpg', 'img/qing.jpeg', 'img/qing.webp', 'img/217.jpg'],
+        cheng: ['img/cheng.png', 'img/cheng.jpg', 'img/cheng.jpeg', 'img/cheng.webp', 'img/呈呈2.jpg', 'img/呈呈.jpg'],
+        youyou: ['img/youyou.png', 'img/youyou.jpg', 'img/youyou.jpeg', 'img/youyou.webp', 'img/諶.jpg', 'img/佑佑.jpg'],
+        xiaowu: ['img/xiaowu.png', 'img/xiaowu.jpg', 'img/xiaowu.jpeg', 'img/xiaowu.webp', 'img/man.png', 'img/man.jpg'],
+        xinxin: ['img/xinxin.png', 'img/xinxin.jpg', 'img/xinxin.jpeg', 'img/xinxin.webp', 'img/17.jpg', 'img/小馨馨.jpg', 'img/聖誕小馨馨.jpg']
+      };
+
+      const LOCAL_SHEET_PATHS = {
+        rui: ['img/sheets/rui_sheet.png', 'img/sheets/rui_sheet.jpg', 'img/sheets/rui_sheet.jpeg', 'img/sheets/rui_sheet.webp', 'img/sheets/rui.png', 'img/sheets/rui.jpg'],
+        qing: ['img/sheets/qing_sheet.png', 'img/sheets/qing_sheet.jpg', 'img/sheets/qing_sheet.jpeg', 'img/sheets/qing_sheet.webp', 'img/sheets/qing.png', 'img/sheets/qing.jpg'],
+        cheng: ['img/sheets/cheng_sheet.png', 'img/sheets/cheng_sheet.jpg', 'img/sheets/cheng_sheet.jpeg', 'img/sheets/cheng_sheet.webp', 'img/sheets/cheng.png', 'img/sheets/cheng.jpg'],
+        youyou: ['img/sheets/youyou_sheet.png', 'img/sheets/youyou_sheet.jpg', 'img/sheets/youyou_sheet.jpeg', 'img/sheets/youyou_sheet.webp', 'img/sheets/youyou.png', 'img/sheets/youyou.jpg'],
+        xiaowu: ['img/sheets/xiaowu_sheet.png', 'img/sheets/xiaowu_sheet.jpg', 'img/sheets/xiaowu_sheet.jpeg', 'img/sheets/xiaowu_sheet.webp', 'img/sheets/xiaowu_attack_sheet.png', 'img/sheets/xiaowu.png', 'img/sheets/xiaowu.jpg'],
+        xinxin: ['img/sheets/xinxin_sheet.png', 'img/sheets/xinxin_sheet.jpg', 'img/sheets/xinxin_sheet.jpeg', 'img/sheets/xinxin_sheet.webp', 'img/sheets/xinxin.png', 'img/sheets/xinxin.jpg']
+      };
+
+      const LOCAL_XIAOWU_CRY_PATHS = [
+        'img/sheets/xiaowu_cry_sheet.png',
+        'img/sheets/xiaowu_cry_sheet.jpg',
+        'img/sheets/xiaowu_cry_sheet.jpeg',
+        'img/sheets/xiaowu_cry_sheet.webp',
+        'img/sheets/xiaowu_cry.png',
+        'img/sheets/xiaowu_cry.jpg'
+      ];
+
+      // =========================================================================
+      // 3. BUILT-IN VECTOR CHARACTER PORTRAITS (SVG DATA URIs)
+      // =========================================================================
+      const DEFAULT_RUI_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgRui" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="60%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#92400e"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgRui)" stroke="#fff" stroke-width="6"/>
+          <circle cx="100" cy="102" r="50" fill="#fde0c3" stroke="#78350f" stroke-width="3"/>
+          <path d="M50 96 C52 46, 148 46, 150 96 Q130 74 100 78 Q70 74 50 96 Z" fill="#1c1917"/>
+          <circle cx="82" cy="104" r="5.5" fill="#1c1917"/>
+          <circle cx="118" cy="104" r="5.5" fill="#1c1917"/>
+          <circle cx="84" cy="102" r="2" fill="#fff"/>
+          <circle cx="120" cy="102" r="2" fill="#fff"/>
+          <path d="M84 124 Q100 138 116 124" fill="none" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M52 184 C60 148, 140 148, 148 184 Z" fill="#facc15" stroke="#854d0e" stroke-width="3"/>
+          <circle cx="100" cy="166" r="10" fill="#b45309"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_QING_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgQing" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#bae6fd"/>
+              <stop offset="60%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#1e3a8a"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgQing)" stroke="#fff" stroke-width="6"/>
+          <path d="M48 110 C46 44, 154 44, 152 110 L160 156 L40 156 Z" fill="#1e293b"/>
+          <circle cx="100" cy="104" r="46" fill="#fde2c8" stroke="#1e3a8a" stroke-width="2.5"/>
+          <path d="M54 96 C58 58, 142 58, 146 96 Q122 80 100 84 Q78 80 54 96 Z" fill="#1e293b"/>
+          <circle cx="83" cy="106" r="5" fill="#0f172a"/>
+          <circle cx="117" cy="106" r="5" fill="#0f172a"/>
+          <circle cx="85" cy="104" r="2" fill="#fff"/>
+          <circle cx="119" cy="104" r="2" fill="#fff"/>
+          <path d="M88 125 Q100 134 112 125" fill="none" stroke="#e11d48" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M52 184 C60 150, 140 150, 148 184 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3"/>
+          <polygon points="102,154 92,172 100,172 96,184 110,166 102,166" fill="#fef08a"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_CHENG_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgCheng" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fecdd3"/>
+              <stop offset="60%" stop-color="#e11d48"/>
+              <stop offset="100%" stop-color="#881337"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgCheng)" stroke="#fff" stroke-width="6"/>
+          <circle cx="100" cy="102" r="48" fill="#fde0c3" stroke="#881337" stroke-width="2.5"/>
+          <path d="M50 96 C54 44, 146 44, 150 96 Q128 72 100 76 Q72 72 50 96 Z" fill="#27272a"/>
+          <circle cx="83" cy="104" r="5" fill="#18181b"/>
+          <circle cx="117" cy="104" r="5" fill="#18181b"/>
+          <circle cx="85" cy="102" r="2" fill="#fff"/>
+          <circle cx="119" cy="102" r="2" fill="#fff"/>
+          <path d="M87 125 Q100 135 113 125" fill="none" stroke="#be123c" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M50 184 C58 148, 142 148, 150 184 Z" fill="#fb7185" stroke="#9f1239" stroke-width="3"/>
+          <circle cx="100" cy="166" r="10" fill="#ffe4e6"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_YOUYOU_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgYouyou" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#d9f99d"/>
+              <stop offset="55%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#064e3b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgYouyou)" stroke="#fff" stroke-width="6"/>
+          <circle cx="100" cy="102" r="48" fill="#f9d8bc" stroke="#065f46" stroke-width="2.5"/>
+          <path d="M50 94 C54 42, 146 42, 150 94 L142 86 L132 92 L120 82 L106 92 L92 80 L78 92 L64 84 Z" fill="#18181b"/>
+          <circle cx="83" cy="105" r="5" fill="#18181b"/>
+          <circle cx="117" cy="105" r="5" fill="#18181b"/>
+          <circle cx="85" cy="103" r="1.8" fill="#fff"/>
+          <circle cx="119" cy="103" r="1.8" fill="#fff"/>
+          <path d="M88 124 Q100 132 112 124" fill="none" stroke="#9a3412" stroke-width="3" stroke-linecap="round"/>
+          <!-- Pure White Suit & Tie + Neon Green Watch -->
+          <path d="M46 184 C54 148, 146 148, 154 184 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="3"/>
+          <polygon points="94,152 106,152 103,184 97,184" fill="#a8a29e"/>
+          <rect x="132" y="164" width="22" height="16" rx="5" fill="#a3e635" stroke="#365314" stroke-width="2.5"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_XIAOWU_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgBoss" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#991b1b"/>
+              <stop offset="55%" stop-color="#450a0a"/>
+              <stop offset="100%" stop-color="#09090b"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgBoss)" stroke="#ef4444" stroke-width="6"/>
+          <!-- Medium wavy swept hair -->
+          <path d="M44 120 C36 52, 72 28, 100 34 C132 26, 166 54, 156 122 C152 138, 140 144, 134 132 L66 132 C60 144, 48 138, 44 120 Z" fill="#292524"/>
+          <ellipse cx="100" cy="104" rx="44" ry="48" fill="#ecc5a8" stroke="#44403c" stroke-width="2.5"/>
+          <path d="M56 84 C64 52, 136 50, 144 84 Q124 62 100 66 Q76 62 56 84 Z" fill="#292524"/>
+          <!-- Thin round glasses -->
+          <circle cx="80" cy="102" r="15" fill="rgba(168,85,247,0.18)" stroke="#71717a" stroke-width="3"/>
+          <circle cx="120" cy="102" r="15" fill="rgba(168,85,247,0.18)" stroke="#71717a" stroke-width="3"/>
+          <line x1="95" y1="102" x2="105" y2="102" stroke="#71717a" stroke-width="3"/>
+          <circle cx="80" cy="102" r="4" fill="#18181b"/>
+          <circle cx="120" cy="102" r="4" fill="#18181b"/>
+          <path d="M68 86 L92 92" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M132 86 L108 92" stroke="#1c1917" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M86 128 Q102 124 114 130" fill="none" stroke="#7f1d1d" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- Black Hoodie -->
+          <path d="M46 184 C54 148, 146 148, 154 184 Z" fill="#111827" stroke="#374151" stroke-width="3"/>
+          <path d="M124 166 Q132 172 142 162 Q132 168 124 166 Z" fill="#ffffff"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_XINXIN_SVG = `data:image/svg+xml;utf8,${encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+          <defs>
+            <radialGradient id="bgXinxin" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#fef08a"/>
+              <stop offset="55%" stop-color="#dc2626"/>
+              <stop offset="100%" stop-color="#14532d"/>
+            </radialGradient>
+            <radialGradient id="lanternGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#fef08a" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="96" fill="url(#bgXinxin)" stroke="#fff" stroke-width="6"/>
+          <path d="M56 116 Q38 134 52 154 Q66 144 68 124 Z" fill="#18181b"/>
+          <path d="M46 84 C44 26, 134 16, 152 78 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+          <path d="M54 44 Q32 58 28 84 L44 86 Q50 68 62 56 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="2.5"/>
+          <circle cx="30" cy="88" r="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="100" cy="106" r="48" fill="#f7d2b5" stroke="#9a3412" stroke-width="2.5"/>
+          <path d="M52 96 C54 64, 146 64, 148 96 L142 94 L138 78 L132 95 L120 96 L114 82 L106 96 L94 96 L88 80 L80 96 L66 95 L60 82 L55 96 Z" fill="#18181b"/>
+          <rect x="46" y="64" width="108" height="20" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          <circle cx="82" cy="108" r="5" fill="#18181b"/>
+          <circle cx="118" cy="108" r="5" fill="#18181b"/>
+          <circle cx="84" cy="106" r="1.8" fill="#ffffff"/>
+          <circle cx="120" cy="106" r="1.8" fill="#ffffff"/>
+          <ellipse cx="70" cy="120" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
+          <ellipse cx="130" cy="120" rx="7" ry="4" fill="#fb7185" opacity="0.5"/>
+          <path d="M90 128 Q100 135 110 128" fill="none" stroke="#9f1239" stroke-width="3" stroke-linecap="round"/>
+          <path d="M50 184 C58 148, 142 148, 150 184 Z" fill="#dc2626" stroke="#7f1d1d" stroke-width="3"/>
+          <path d="M68 150 Q100 166 132 150 Q126 164 100 168 Q74 164 68 150 Z" fill="#ffffff"/>
+          <rect x="58" y="172" width="84" height="10" fill="#18181b"/>
+          <rect x="90" y="170" width="20" height="14" rx="3" fill="#facc15" stroke="#854d0e" stroke-width="2"/>
+          <circle cx="164" cy="150" r="24" fill="url(#lanternGlow)"/>
+          <rect x="156" y="140" width="16" height="20" rx="5" fill="#fef08a" stroke="#44403c" stroke-width="2.5"/>
+          <path d="M158 140 Q164 128 170 140" fill="none" stroke="#44403c" stroke-width="2"/>
+        </svg>
+      `)}`;
+
+      const DEFAULT_SVG_MAP = {
+        rui: DEFAULT_RUI_SVG,
+        qing: DEFAULT_QING_SVG,
+        cheng: DEFAULT_CHENG_SVG,
+        youyou: DEFAULT_YOUYOU_SVG,
+        xiaowu: DEFAULT_XIAOWU_SVG,
+        xinxin: DEFAULT_XINXIN_SVG
+      };
+
+      const DEFAULT_HELPER_CONFIG = {
+        adminPassword: '1234',
+        quizEnabled: true,
+        quizSubject: 'all',
+        autoRemoveWhiteBg: true,
+        rui: {
+          name: '小睿睿',
+          prob: 40,
+          title: '🌻 神祕救援！向日葵黃金衝擊・小睿睿！🌻',
+          speech: '別氣餒！看我的向日葵神力把彈珠送進大獎！',
+          image: null,
+          sheet: null
+        },
+        qing: {
+          name: '小晴',
+          prob: 40,
+          title: '⚡ 神祕救援！閃電光束鎖定・小晴出擊！⚡',
+          speech: '目標大獎鎖定！閃電光束全速護送！',
+          image: null,
+          sheet: null
+        },
+        cheng: {
+          name: '呈呈',
+          prob: 40,
+          title: '🌹 神祕救援！玫瑰花瓣龍捲風・呈呈！🌹',
+          speech: '一顆糖果怎麼夠？玫瑰龍捲風直衝大獎！',
+          image: null,
+          sheet: null
+        },
+        youyou: {
+          name: '佑佑',
+          prob: 40,
+          title: '🌀 神祕救援！極速戰鬥陀螺・佑佑出擊！🌀',
+          speech: '3、2、1、發射！戰鬥陀螺全速衝向大獎！',
+          image: null,
+          sheet: null
+        },
+        xiaowu: {
+          name: '大魔王－小武',
+          prob: 60,
+          title: '👹 警告！大魔王－小武現身攔截大獎！👹',
+          speech: '想拿大獎？先連續答對我 3 道題目再說！',
+          image: null,
+          sheet: null,
+          crySheet: null
+        },
+        xinxin: {
+          name: '聖誕小馨馨',
+          prob: 50,
+          title: '🎅 聖誕奇蹟！聖誕小馨馨・麋鹿雪橇降臨！🎄',
+          speech: '叮叮噹！聖誕魔法發動，彈珠一顆變兩顆！',
+          image: null,
+          sheet: null
+        }
+      };
+
+      let helperConfig = loadHelperConfig();
+      const helperImages = { rui: null, qing: null, cheng: null, youyou: null, xiaowu: null, xinxin: null };
+      const helperImgStatus = { rui: 'default', qing: 'default', cheng: 'default', youyou: 'default', xiaowu: 'default', xinxin: 'default' };
+      const helperRawSheets = { rui: null, qing: null, cheng: null, youyou: null, xiaowu: null, xinxin: null };
+      const helperSheets = { rui: null, qing: null, cheng: null, youyou: null, xiaowu: null, xinxin: null };
+      const helperSheetStatus = { rui: 'none', qing: 'none', cheng: 'none', youyou: 'none', xiaowu: 'none', xinxin: 'none' };
+
+      let bossCryRawSheet = null;
+      let bossCrySheet = null;
+      let bossCrySheetStatus = 'none';
+
+      function loadHelperConfig() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              adminPassword: parsed.adminPassword || '1234',
+              quizEnabled: parsed.quizEnabled !== undefined ? !!parsed.quizEnabled : true,
+              quizSubject: parsed.quizSubject || 'all',
+              autoRemoveWhiteBg: parsed.autoRemoveWhiteBg !== undefined ? !!parsed.autoRemoveWhiteBg : true,
+              rui: { ...DEFAULT_HELPER_CONFIG.rui, ...(parsed.rui || {}) },
+              qing: { ...DEFAULT_HELPER_CONFIG.qing, ...(parsed.qing || {}) },
+              cheng: { ...DEFAULT_HELPER_CONFIG.cheng, ...(parsed.cheng || {}) },
+              youyou: { ...DEFAULT_HELPER_CONFIG.youyou, ...(parsed.youyou || {}) },
+              xiaowu: { ...DEFAULT_HELPER_CONFIG.xiaowu, ...(parsed.xiaowu || {}) },
+              xinxin: { ...DEFAULT_HELPER_CONFIG.xinxin, ...(parsed.xinxin || {}) }
+            };
+          }
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(DEFAULT_HELPER_CONFIG));
+      }
+
+      function saveHelperConfig() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(helperConfig));
+        } catch (e) {
+          showToast('⚠️ 圖片較大，本次遊玩有效（建議縮小圖檔）', 'miss');
+        }
+      }
+
+      // =========================================================================
+      // 4. IMAGE LOADING & EDGE FLOOD-FILL WHITE BACKGROUND REMOVAL
+      // =========================================================================
+      function probeImageSequence(paths, onSuccess, onFail) {
+        let idx = 0;
+        function tryNext() {
+          if (idx >= paths.length) {
+            onFail();
+            return;
+          }
+          const src = paths[idx++];
+          const img = new Image();
+          img.onload = () => onSuccess(img, src);
+          img.onerror = () => tryNext();
+          img.src = src;
+        }
+        tryNext();
+      }
+
+      // Flood-fill from outer borders only -> preserves white suits inside character outlines!
+      function removeWhiteBackground(img) {
+        try {
+          const w = img.naturalWidth || img.width;
+          const h = img.naturalHeight || img.height;
+          if (!w || !h) return img;
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d', { willReadFrequently: true });
+          octx.drawImage(img, 0, 0, w, h);
+          const imgData = octx.getImageData(0, 0, w, h);
+          const data = imgData.data;
+
+          const visited = new Uint8Array(w * h);
+          const queue = new Int32Array(w * h);
+          let head = 0;
+          let tail = 0;
+
+          function isNearWhite(pIdx) {
+            const o = pIdx * 4;
+            const a = data[o + 3];
+            if (a < 20) return true;
+            const r = data[o], g = data[o + 1], b = data[o + 2];
+            const maxC = Math.max(r, g, b);
+            const minC = Math.min(r, g, b);
+            return r > 228 && g > 228 && b > 228 && (maxC - minC) < 28;
+          }
+
+          function enqueue(x, y) {
+            if (x < 0 || x >= w || y < 0 || y >= h) return;
+            const idx = y * w + x;
+            if (visited[idx]) return;
+            if (isNearWhite(idx)) {
+              visited[idx] = 1;
+              queue[tail++] = idx;
+            }
+          }
+
+          for (let x = 0; x < w; x++) {
+            enqueue(x, 0);
+            enqueue(x, h - 1);
+          }
+          for (let y = 0; y < h; y++) {
+            enqueue(0, y);
+            enqueue(w - 1, y);
+          }
+
+          while (head < tail) {
+            const curr = queue[head++];
+            const o = curr * 4;
+            data[o + 3] = 0;
+            const cx = curr % w;
+            const cy = (curr - cx) / w;
+            if (cx > 0) enqueue(cx - 1, cy);
+            if (cx < w - 1) enqueue(cx + 1, cy);
+            if (cy > 0) enqueue(cx, cy - 1);
+            if (cy < h - 1) enqueue(cx, cy + 1);
+          }
+
+          octx.putImageData(imgData, 0, 0);
+          return off;
+        } catch (err) {
+          // Canvas tainted by local file:// security -> gracefully fallback to original image
+          return img;
+        }
+      }
+
+      function rebuildProcessedSheets() {
+        HERO_IDS.forEach((id) => {
+          const raw = helperRawSheets[id];
+          if (!raw) {
+            helperSheets[id] = null;
+          } else {
+            helperSheets[id] = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(raw) : raw;
+          }
+        });
+        if (!bossCryRawSheet) {
+          bossCrySheet = null;
+        } else {
+          bossCrySheet = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(bossCryRawSheet) : bossCryRawSheet;
+        }
+      }
+
+      function syncHelperImageObjects() {
+        HERO_IDS.forEach((id) => {
+          const customData = helperConfig[id].image;
+          if (customData) {
+            const img = new Image();
+            img.onload = () => {
+              helperImages[id] = img;
+              helperImgStatus[id] = 'uploaded';
+              refreshHelperPreviews();
+            };
+            img.src = customData;
+          } else {
+            probeImageSequence(
+              LOCAL_IMG_PATHS[id],
+              (img, src) => {
+                helperImages[id] = img;
+                helperImgStatus[id] = src;
+                refreshHelperPreviews();
+              },
+              () => {
+                const img = new Image();
+                img.onload = () => {
+                  helperImages[id] = img;
+                  helperImgStatus[id] = 'default';
+                  refreshHelperPreviews();
+                };
+                img.src = DEFAULT_SVG_MAP[id];
+              }
+            );
+          }
+        });
+      }
+
+      function syncHelperSheetObjects() {
+        HERO_IDS.forEach((id) => {
+          const customSheet = helperConfig[id].sheet;
+          if (customSheet) {
+            const img = new Image();
+            img.onload = () => {
+              helperRawSheets[id] = img;
+              helperSheets[id] = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(img) : img;
+              helperSheetStatus[id] = 'uploaded';
+              refreshHelperPreviews();
+            };
+            img.src = customSheet;
+          } else {
+            probeImageSequence(
+              LOCAL_SHEET_PATHS[id],
+              (img, src) => {
+                helperRawSheets[id] = img;
+                helperSheets[id] = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(img) : img;
+                helperSheetStatus[id] = src;
+                refreshHelperPreviews();
+              },
+              () => {
+                helperRawSheets[id] = null;
+                helperSheets[id] = null;
+                helperSheetStatus[id] = 'none';
+                refreshHelperPreviews();
+              }
+            );
+          }
+        });
+
+        // Load Boss Xiao Wu's 1x4 Defeat Crying Sprite Sheet
+        if (helperConfig.xiaowu.crySheet) {
+          const img = new Image();
+          img.onload = () => {
+            bossCryRawSheet = img;
+            bossCrySheet = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(img) : img;
+            bossCrySheetStatus = 'uploaded';
+            refreshHelperPreviews();
+          };
+          img.src = helperConfig.xiaowu.crySheet;
+        } else {
+          probeImageSequence(
+            LOCAL_XIAOWU_CRY_PATHS,
+            (img, src) => {
+              bossCryRawSheet = img;
+              bossCrySheet = helperConfig.autoRemoveWhiteBg ? removeWhiteBackground(img) : img;
+              bossCrySheetStatus = src;
+              refreshHelperPreviews();
+            },
+            () => {
+              bossCryRawSheet = null;
+              bossCrySheet = null;
+              bossCrySheetStatus = 'none';
+              refreshHelperPreviews();
+            }
+          );
+        }
+      }
+
+      // =========================================================================
+      // 5. SOUND & BGM ENGINE (mp3/bg.mp3 + Character MP3s + Web Audio Synth)
+      // =========================================================================
+      class SoundEngine {
+        constructor() {
+          this.enabled = true;
+          this.bgmEnabled = true;
+          this.ctx = null;
+          this.bgmAudio = null;
+          this.bgmStarted = false;
+          this.charAudio = null;
+          this.bgmBaseVol = 0.42;
+          this.initBgm();
+        }
+
+        ensureContext() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        }
+
+        initBgm() {
+          const candidates = ['mp3/bg.mp3', '/mp3/bg.mp3'];
+          let idx = 0;
+          const audio = new Audio();
+          audio.loop = true;
+          audio.volume = this.bgmBaseVol;
+          audio.onerror = () => {
+            idx++;
+            if (idx < candidates.length) {
+              audio.src = candidates[idx];
+            }
+          };
+          audio.src = candidates[0];
+          this.bgmAudio = audio;
+        }
+
+        tryStartBgm() {
+          if (!this.bgmEnabled || !this.bgmAudio || this.bgmStarted) return;
+          const p = this.bgmAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              this.bgmStarted = true;
+              updateBgmButtonUI();
+            }).catch(() => {
+              updateBgmButtonUI(true);
+            });
+          }
+        }
+
+        toggleBgm() {
+          this.bgmEnabled = !this.bgmEnabled;
+          if (!this.bgmAudio) return;
+          if (this.bgmEnabled) {
+            this.bgmAudio.play().then(() => {
+              this.bgmStarted = true;
+              updateBgmButtonUI();
+            }).catch(() => {
+              updateBgmButtonUI(true);
+            });
+          } else {
+            this.bgmAudio.pause();
+            this.bgmStarted = false;
+            updateBgmButtonUI();
+          }
+        }
+
+        duckBgm(duck) {
+          if (this.bgmAudio) {
+            this.bgmAudio.volume = duck ? 0.1 : this.bgmBaseVol;
+          }
+        }
+
+        playCharacterMp3(charId, fallbackSynthFn) {
+          this.stopCharacterMp3();
+          if (!this.enabled) return;
+          this.duckBgm(true);
+          const paths = [`mp3/${charId}.mp3`, `/mp3/${charId}.mp3`];
+          let idx = 0;
+          const audio = new Audio();
+          audio.volume = 0.85;
+          this.charAudio = audio;
+
+          const tryPlay = () => {
+            if (idx >= paths.length) {
+              this.charAudio = null;
+              if (fallbackSynthFn) fallbackSynthFn();
+              return;
+            }
+            audio.src = paths[idx++];
+            const p = audio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => tryPlay());
+            }
+          };
+          audio.onerror = () => tryPlay();
+          audio.onended = () => {
+            this.duckBgm(false);
+          };
+          tryPlay();
+        }
+
+        stopCharacterMp3() {
+          if (this.charAudio) {
+            try {
+              this.charAudio.pause();
+              this.charAudio.currentTime = 0;
+            } catch (e) {}
+            this.charAudio = null;
+          }
+          this.duckBgm(false);
+        }
+
+        playSpringTick(charge) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220 + charge * 260, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.045);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.05);
+        }
+
+        playLaunch(power) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(520 + power * 240, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.16, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.2);
+        }
+
+        playPegHit(speed) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          const freq = 580 + Math.min(500, speed * 0.7) + (Math.random() - 0.5) * 90;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime);
+          gain.gain.setValueAtTime(Math.min(0.14, 0.04 + speed / 2200), ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.07);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.08);
+        }
+
+        playBumperHit() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(340, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.09);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.11);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.12);
+        }
+
+        playMetalClang() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [920, 1480].forEach((f) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            gain.gain.setValueAtTime(0.11, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.1);
+          });
+        }
+
+        playJackpot() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.34);
+          });
+        }
+
+        playCandy() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [659.25, 880].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now + idx * 0.08);
+            gain.gain.setValueAtTime(0.16, now + idx * 0.08);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.22);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.08);
+            osc.stop(now + idx * 0.08 + 0.24);
+          });
+        }
+
+        playMiss() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [320, 220].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, now + idx * 0.12);
+            gain.gain.setValueAtTime(0.1, now + idx * 0.12);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.12 + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.12);
+            osc.stop(now + idx * 0.12 + 0.22);
+          });
+        }
+
+        playBossWarning() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          for (let i = 0; i < 3; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(180, now + i * 0.28);
+            osc.frequency.linearRampToValueAtTime(110, now + i * 0.28 + 0.22);
+            gain.gain.setValueAtTime(0.16, now + i * 0.28);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.28 + 0.25);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + i * 0.28);
+            osc.stop(now + i * 0.28 + 0.26);
+          }
+        }
+
+        playBossBlast() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(260, now);
+          osc.frequency.exponentialRampToValueAtTime(55, now + 0.65);
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.72);
+        }
+
+        playBossDefeat() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+            gain.gain.setValueAtTime(0.2, now + idx * 0.09);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.45);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.09);
+            osc.stop(now + idx * 0.09 + 0.46);
+          });
+        }
+
+        playChristmasJingle() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const notes = [
+            { f: 659.25, t: 0.00, d: 0.14 },
+            { f: 659.25, t: 0.16, d: 0.14 },
+            { f: 659.25, t: 0.32, d: 0.28 },
+            { f: 659.25, t: 0.64, d: 0.14 },
+            { f: 659.25, t: 0.80, d: 0.14 },
+            { f: 659.25, t: 0.96, d: 0.28 },
+            { f: 659.25, t: 1.28, d: 0.14 },
+            { f: 783.99, t: 1.44, d: 0.14 },
+            { f: 523.25, t: 1.60, d: 0.18 },
+            { f: 587.33, t: 1.80, d: 0.12 },
+            { f: 659.25, t: 1.94, d: 0.42 }
+          ];
+          notes.forEach((n) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(n.f, now + n.t);
+            gain.gain.setValueAtTime(0.17, now + n.t);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + n.t + n.d);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + n.t);
+            osc.stop(now + n.t + n.d + 0.02);
+          });
+        }
+
+        playMagicSplit() {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [880, 1174.66, 1318.5, 1760, 2093].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.16, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.32);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.34);
+          });
+        }
+
+        playHeroUltimateSynth(heroId) {
+          const ctx = this.ensureContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          if (heroId === 'youyou') {
+            // Turbo spinning top rev-up
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(180, now);
+            osc.frequency.exponentialRampToValueAtTime(1240, now + 0.6);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.74);
+          } else {
+            this.playJackpot();
+          }
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      // Unlock BGM on first user gesture anywhere on page
+      function unlockAudioOnce() {
+        sound.tryStartBgm();
+        window.removeEventListener('pointerdown', unlockAudioOnce);
+        window.removeEventListener('keydown', unlockAudioOnce);
+      }
+      window.addEventListener('pointerdown', unlockAudioOnce);
+      window.addEventListener('keydown', unlockAudioOnce);
+
+      // =========================================================================
+      // 6. CANVAS SETUP & PINBALL BOARD GEOMETRY
+      // =========================================================================
+      const canvas = document.getElementById('pinballCanvas');
+      const ctx = canvas.getContext('2d');
+      const LOGICAL_W = 460;
+      const LOGICAL_H = 740;
+
+      const BOARD = {
+        left: 20,
+        right: 440,
+        laneLeft: 394,
+        top: 20,
+        bottom: 720,
+        archCenterX: 230,
+        archCenterY: 230,
+        archRadius: 210,
+        marbleRadius: 11.5,
+        slotTopY: 608,
+        slotBottomY: 720
+      };
+
+      // 5 Bottom Slots (Narrow Grand Prize on left & right; wider Candy & Retry in middle)
+      const PLAYFIELD_W = BOARD.laneLeft - BOARD.left; // 374
+      const slotDefs = [
+        { label: '大獎', type: 'jackpot', w: 56, bg: '#dc2626', accent: '#fef08a', textColor: '#991b1b' },
+        { label: '糖果2個', type: 'candy2', w: 84, bg: '#0f766e', accent: '#ccfbf1', textColor: '#115e59' },
+        { label: '再加油', type: 'miss', w: 94, bg: '#d97706', accent: '#fef3c7', textColor: '#1e3a8a' },
+        { label: '糖果1個', type: 'candy1', w: 84, bg: '#0284c7', accent: '#e0f2fe', textColor: '#0369a1' },
+        { label: '大獎', type: 'jackpot', w: 56, bg: '#dc2626', accent: '#fef08a', textColor: '#991b1b' }
+      ];
+
+      const slotBounds = [];
+      let sx = BOARD.left;
+      slotDefs.forEach((def, i) => {
+        const x1 = sx;
+        const x2 = i === slotDefs.length - 1 ? BOARD.laneLeft : sx + def.w;
+        slotBounds.push({
+          ...def,
+          x1,
+          x2,
+          cx: (x1 + x2) / 2,
+          holeY: BOARD.slotBottomY - 26,
+          holeR: def.type === 'jackpot' ? 18 : 21
+        });
+        sx = x2;
+      });
+
+      // Metal Pegs
+      const pegs = [];
+      const pegRows = [
+        { y: 205, cols: 6, xMin: 68, xMax: 346 },
+        { y: 262, cols: 5, xMin: 92, xMax: 322 },
+        { y: 318, cols: 6, xMin: 68, xMax: 346 },
+        { y: 376, cols: 5, xMin: 92, xMax: 322 },
+        { y: 432, cols: 6, xMin: 68, xMax: 346 },
+        { y: 488, cols: 5, xMin: 92, xMax: 322 },
+        { y: 544, cols: 4, xMin: 112, xMax: 302 }
+      ];
+      pegRows.forEach((row) => {
+        for (let i = 0; i < row.cols; i++) {
+          const px = row.xMin + (i / (row.cols - 1)) * (row.xMax - row.xMin);
+          // Skip pegs too close to the 3 bumpers
+          const nearBumper =
+            Math.hypot(px - 207, row.y - 262) < 34 ||
+            Math.hypot(px - 122, row.y - 398) < 34 ||
+            Math.hypot(px - 292, row.y - 398) < 34;
+          if (!nearBumper) {
+            pegs.push({ x: px, y: row.y, r: 5, glow: 0 });
+          }
+        }
+      });
+
+      // 3 Classic Round Bumpers
+      const bumpers = [
+        { x: 207, y: 262, r: 19, pulse: 0 },
+        { x: 122, y: 398, r: 19, pulse: 0 },
+        { x: 292, y: 398, r: 19, pulse: 0 }
+      ];
+
+      // Grand Prize Barricades (Slanted Caution Barricade + Barbed Wire above Slot 0 & Slot 4)
+      const barricades = [
+        // Left Grand Prize Guard (angles marble inward toward center)
+        { x1: 24, y1: 556, x2: 78, y2: 576, r: 7, isWire: false },
+        { x1: 26, y1: 518, x2: 86, y2: 534, r: 6, isWire: true },
+        // Right Grand Prize Guard (angles marble inward toward center)
+        { x1: 390, y1: 556, x2: 336, y2: 576, r: 7, isWire: false },
+        { x1: 388, y1: 518, x2: 328, y2: 534, r: 6, isWire: true }
+      ];
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const displayW = canvas.clientWidth || 440;
+        const displayH = Math.round(displayW * (LOGICAL_H / LOGICAL_W));
+        canvas.width = Math.round(displayW * dpr);
+        canvas.height = Math.round(displayH * dpr);
+        ctx.setTransform(canvas.width / LOGICAL_W, 0, 0, canvas.height / LOGICAL_H, 0, 0);
+      }
+
+      // =========================================================================
+      // 7. GAME STATE
+      // =========================================================================
+      const state = {
+        marblesLeft: MAX_MARBLES,
+        jackpotCount: 0,
+        candyCount: 0,
+        plungerCharge: 0,
+        isCharging: false,
+        dragStartY: null,
+        activeMarbles: [],
+        xinxinAnim: null,
+        rescueAnim: null,
+        bossBattle: null,
+        particles: [],
+        slotFlash: [0, 0, 0, 0, 0],
+        lastTickStep: 0,
+        screenShake: 0,
+        screenFlash: 0,
+        screenFlashColor: '#ffffff'
+      };
+
+      const marblesLeftDisplay = document.getElementById('marblesLeftDisplay');
+      const jackpotCountDisplay = document.getElementById('jackpotCountDisplay');
+      const candyCountDisplay = document.getElementById('candyCountDisplay');
+      const launchBtn = document.getElementById('launchBtn');
+      const launchBtnText = document.getElementById('launchBtnText');
+      const resultToast = document.getElementById('resultToast');
+      const toastEmoji = document.getElementById('toastEmoji');
+      const toastText = document.getElementById('toastText');
+
+      function updateHUD() {
+        marblesLeftDisplay.textContent = state.marblesLeft;
+        jackpotCountDisplay.textContent = state.jackpotCount;
+        candyCountDisplay.textContent = state.candyCount;
+
+        const busy = !!(state.activeMarbles.length > 0 || state.xinxinAnim || state.rescueAnim || state.bossBattle);
+        if (busy) {
+          launchBtn.disabled = true;
+          launchBtn.classList.add('opacity-60');
+          launchBtnText.textContent = state.activeMarbles.length > 1 ? '✨ 雙彈珠狂飆中...' : '彈珠進行中...';
+        } else if (state.marblesLeft <= 0) {
+          launchBtn.disabled = false;
+          launchBtn.classList.remove('opacity-60');
+          launchBtnText.textContent = '✨ 免費補充 1 顆彈珠';
+        } else {
+          launchBtn.disabled = false;
+          launchBtn.classList.remove('opacity-60');
+          launchBtnText.textContent = '發射彈珠 (空白鍵 / 長按蓄力)';
+        }
+      }
+
+      let toastTimer = null;
+      function showToast(text, type) {
+        toastText.textContent = text;
+        resultToast.className = 'pointer-events-none absolute left-1/2 top-1/2 z-20 px-5 py-3 rounded-2xl border-4 text-center shadow-2xl whitespace-nowrap toast-active';
+        if (type === 'jackpot') {
+          toastEmoji.textContent = '🏆';
+          resultToast.classList.add('bg-red-700', 'border-yellow-300', 'text-yellow-100');
+        } else if (type === 'candy') {
+          toastEmoji.textContent = '🍬';
+          resultToast.classList.add('bg-emerald-700', 'border-emerald-300', 'text-emerald-50');
+        } else {
+          toastEmoji.textContent = '💪';
+          resultToast.classList.add('bg-amber-800', 'border-amber-400', 'text-amber-100');
+        }
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          resultToast.classList.add('hidden');
+          resultToast.classList.remove('toast-active');
+        }, 2200);
+      }
+
+      // =========================================================================
+      // 8. PARTICLE HELPERS
+      // =========================================================================
+      function spawnSparks(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 60 + Math.random() * 180;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2.5 + Math.random() * 3,
+            color,
+            life: 0.45 + Math.random() * 0.3,
+            maxLife: 0.75,
+            alpha: 1,
+            gravity: 220
+          });
+        }
+      }
+
+      function spawnTurboSparks(x, y, c1, c2) {
+        for (let i = 0; i < 4; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 80 + Math.random() * 210;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 3 + Math.random() * 4.5,
+            color: i % 2 === 0 ? c1 : c2,
+            life: 0.55,
+            maxLife: 0.55,
+            alpha: 1,
+            gravity: 110
+          });
+        }
+      }
+
+      function spawnConfetti(x, y) {
+        const colors = ['#facc15', '#ef4444', '#38bdf8', '#4ade80', '#f472b6', '#ffffff'];
+        for (let i = 0; i < 48; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 120 + Math.random() * 280;
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 90,
+            r: 4 + Math.random() * 4,
+            color: colors[i % colors.length],
+            life: 1.2 + Math.random() * 0.6,
+            maxLife: 1.8,
+            alpha: 1,
+            gravity: 320
+          });
+        }
+      }
+
+      function settleSlotReward(slotIdx) {
+        const s = slotBounds[slotIdx];
+        state.slotFlash[slotIdx] = 1.0;
+        if (s.type === 'jackpot') {
+          state.jackpotCount += 1;
+          sound.playJackpot();
+          spawnConfetti(s.cx, s.holeY - 12);
+          showToast('🎉 恭喜獲得大獎！ 🏆', 'jackpot');
+        } else if (s.type === 'candy2') {
+          state.candyCount += 2;
+          sound.playCandy();
+          spawnSparks(s.cx, s.holeY - 12, '#34d399', 18);
+          showToast('🍬 獲得 2 顆糖果！', 'candy');
+        } else if (s.type === 'candy1') {
+          state.candyCount += 1;
+          sound.playCandy();
+          spawnSparks(s.cx, s.holeY - 12, '#38bdf8', 14);
+          showToast('🍬 獲得 1 顆糖果！', 'candy');
+        } else {
+          sound.playMiss();
+          showToast('再加油！下次一定中大獎！', 'miss');
+        }
+        updateHUD();
+      }
+
+      // =========================================================================
+      // 9. QUIZ MODAL CONTROLLER (HERO 1-Q UNLOCK & BOSS 3-STREAK BATTLE)
+      // =========================================================================
+      const quizModal = document.getElementById('quizModal');
+      const quizModalCard = document.getElementById('quizModalCard');
+      const quizPortraitBox = document.getElementById('quizPortraitBox');
+      const quizBadgeTag = document.getElementById('quizBadgeTag');
+      const quizRoleName = document.getElementById('quizRoleName');
+      const quizSubStatus = document.getElementById('quizSubStatus');
+      const quizBossHeartsBox = document.getElementById('quizBossHeartsBox');
+      const quizBossHearts = document.getElementById('quizBossHearts');
+      const quizBossStreakText = document.getElementById('quizBossStreakText');
+      const quizSubjectTag = document.getElementById('quizSubjectTag');
+      const quizQuestionText = document.getElementById('quizQuestionText');
+      const quizOptBtn0 = document.getElementById('quizOptBtn0');
+      const quizOptBtn1 = document.getElementById('quizOptBtn1');
+      const quizOptText0 = document.getElementById('quizOptText0');
+      const quizOptText1 = document.getElementById('quizOptText1');
+      const quizFeedbackBox = document.getElementById('quizFeedbackBox');
+
+      let activeQuizContext = null;
+
+      function openQuizChallenge({ mode, charId, streak = 0, onResult }) {
+        const qObj = drawQuizQuestion();
+        activeQuizContext = { mode, charId, streak, qObj, answered: false, onResult };
+
+        const cfg = helperConfig[charId];
+        const imgObj = helperImages[charId];
+        const portraitSrc = imgObj ? imgObj.src : DEFAULT_SVG_MAP[charId];
+        quizPortraitBox.innerHTML = `<img src="${portraitSrc}" class="w-full h-full object-cover" alt="${cfg.name}" />`;
+
+        if (mode === 'boss') {
+          quizModalCard.className = 'modal-pop w-full max-w-[440px] rounded-3xl border-4 border-red-500 bg-gradient-to-b from-red-950 via-stone-950 to-red-950 p-4 sm:p-5 text-amber-50 shadow-2xl';
+          quizBadgeTag.className = 'inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-red-600 text-white mb-1';
+          quizBadgeTag.textContent = '👹 終極魔王攔截戰 👹';
+          quizRoleName.textContent = cfg.name;
+          quizSubStatus.textContent = '連續答對 3 題才能打倒大魔王奪大獎！';
+          quizBossHeartsBox.classList.remove('hidden');
+          const remainHearts = Math.max(0, 3 - streak);
+          quizBossHearts.textContent = '❤️'.repeat(remainHearts) + '🖤'.repeat(3 - remainHearts);
+          quizBossStreakText.textContent = `連對 ${streak} / 3`;
+        } else {
+          quizModalCard.className = 'modal-pop w-full max-w-[440px] rounded-3xl border-4 border-amber-400 bg-gradient-to-b from-amber-950 via-stone-900 to-amber-950 p-4 sm:p-5 text-amber-50 shadow-2xl';
+          quizBadgeTag.className = 'inline-block text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 mb-1';
+          quizBadgeTag.textContent = '✨ 必殺技問答解鎖 ✨';
+          quizRoleName.textContent = `${cfg.name}・準備發動大招！`;
+          quizSubStatus.textContent = '答對這題就能把彈珠送進大獎！';
+          quizBossHeartsBox.classList.add('hidden');
+        }
+
+        if (qObj.subject === 'math') {
+          quizSubjectTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-emerald-700 text-emerald-100';
+          quizSubjectTag.textContent = '📐 五上數學・圖形面積';
+        } else {
+          quizSubjectTag.className = 'text-[11px] font-black px-2.5 py-0.5 rounded-full bg-indigo-700 text-indigo-100';
+          quizSubjectTag.textContent = '📖 五上國語・生字詞語';
+        }
+
+        quizQuestionText.textContent = qObj.q;
+        quizOptText0.textContent = qObj.options[0];
+        quizOptText1.textContent = qObj.options[1];
+        quizOptBtn0.disabled = false;
+        quizOptBtn1.disabled = false;
+        quizOptBtn0.classList.remove('opacity-50', 'ring-4', 'ring-emerald-400', 'ring-rose-500');
+        quizOptBtn1.classList.remove('opacity-50', 'ring-4', 'ring-emerald-400', 'ring-rose-500');
+        quizFeedbackBox.classList.add('hidden');
+        quizModal.classList.remove('hidden');
+      }
+
+      function handleQuizAnswer(choiceIdx) {
+        if (!activeQuizContext || activeQuizContext.answered) return;
+        activeQuizContext.answered = true;
+        quizOptBtn0.disabled = true;
+        quizOptBtn1.disabled = true;
+
+        const { mode, qObj, onResult } = activeQuizContext;
+        const isCorrect = choiceIdx === qObj.correctIdx;
+        const chosenBtn = choiceIdx === 0 ? quizOptBtn0 : quizOptBtn1;
+        const otherBtn = choiceIdx === 0 ? quizOptBtn1 : quizOptBtn0;
+        otherBtn.classList.add('opacity-50');
+
+        quizFeedbackBox.classList.remove('hidden');
+        if (isCorrect) {
+          chosenBtn.classList.add('ring-4', 'ring-emerald-400');
+          quizFeedbackBox.className = 'mt-3 rounded-2xl p-3 text-center font-black text-sm sm:text-base border-2 bg-emerald-900/90 border-emerald-400 text-emerald-100';
+          quizFeedbackBox.textContent = mode === 'boss'
+            ? '💥 命中大魔王！護盾碎裂了一顆！'
+            : '🎉 答對了！必殺技全力發動！！';
+          sound.playCandy();
+        } else {
+          chosenBtn.classList.add('ring-4', 'ring-rose-500');
+          quizFeedbackBox.className = 'mt-3 rounded-2xl p-3 text-center font-black text-sm sm:text-base border-2 bg-rose-950/95 border-rose-400 text-rose-100';
+          quizFeedbackBox.textContent = mode === 'boss'
+            ? `❌ 答錯了！正確答案是「${qObj.correctAnswer}」— 大魔王發動必殺技！`
+            : `❌ 答錯了！正確答案是「${qObj.correctAnswer}」— 大招能量消散收回！`;
+          sound.playMiss();
+        }
+
+        const delayMs = isCorrect ? 850 : 1550;
+        setTimeout(() => {
+          quizModal.classList.add('hidden');
+          const cb = onResult;
+          activeQuizContext = null;
+          if (cb) cb(isCorrect);
+        }, delayMs);
+      }
+
+      quizOptBtn0.addEventListener('click', () => handleQuizAnswer(0));
+      quizOptBtn1.addEventListener('click', () => handleQuizAnswer(1));
+
+      // =========================================================================
+      // 10. HERO RESCUE, SANTA XIN-XIN SPLIT & BOSS XIAO WU BATTLE ORCHESTRATION
+      // =========================================================================
+      function triggerXinxinSplit(sourceMarble) {
+        const snowFlakes = [];
+        for (let i = 0; i < 42; i++) {
+          snowFlakes.push({
+            x: Math.random() * LOGICAL_W,
+            y: Math.random() * LOGICAL_H,
+            r: 2 + Math.random() * 4,
+            vy: 45 + Math.random() * 85,
+            vx: (Math.random() - 0.5) * 35
+          });
+        }
+
+        state.xinxinAnim = {
+          phase: 'freeze',
+          t: 0,
+          freezeDuration: 2.3,
+          sleighDuration: 2.1,
+          sourceMarble,
+          splitDone: false,
+          sleighX: -120,
+          sleighY: Math.max(130, Math.min(280, sourceMarble.y - 24)),
+          snowFlakes
+        };
+        sound.playCharacterMp3('xinxin', () => sound.playChristmasJingle());
+        updateHUD();
+      }
+
+      function triggerHeroRescue(heroId, marble, originalSlotIdx) {
+        const targetSlotIdx = Math.random() < 0.5 ? 0 : 4;
+        const targetSlot = slotBounds[targetSlotIdx];
+
+        state.rescueAnim = {
+          heroId,
+          phase: 'freeze',
+          t: 0,
+          freezeDuration: 3.0,
+          actionDuration: 2.25,
+          marble: { ...marble },
+          startX: marble.x,
+          startY: marble.y,
+          targetSlotIdx,
+          targetX: targetSlot.cx,
+          targetY: targetSlot.holeY - 8,
+          originalSlotIdx,
+          burstDone: false
+        };
+        sound.playCharacterMp3(heroId, () => sound.playHeroUltimateSynth(heroId));
+        updateHUD();
+      }
+
+      function startBossXiaoWuBattle(marble, targetSlotIdx, originalSlotIdx) {
+        const slot = slotBounds[targetSlotIdx];
+        const bossStartX = Math.max(115, Math.min(LOGICAL_W - 115, slot.cx));
+        const bossStartY = BOARD.slotTopY - 96;
+
+        state.bossBattle = {
+          phase: 'freeze',
+          t: 0,
+          freezeDuration: 2.6,
+          streak: 0,
+          marble: { ...marble, x: slot.cx, y: BOARD.slotTopY - 22 },
+          marbleStartX: slot.cx,
+          marbleStartY: BOARD.slotTopY - 22,
+          targetSlotIdx,
+          originalSlotIdx,
+          bossX: bossStartX,
+          bossY: bossStartY,
+          bossScale: 1,
+          bossRot: 0,
+          // Defeat phase state
+          defeatT: 0,
+          defeatDuration: 3.2,
+          defeatStartX: bossStartX,
+          defeatStartY: bossStartY,
+          cryBurstTriggered: false,
+          // Boss Attack Ultimate phase state
+          attackT: 0,
+          attackDuration: 2.5,
+          attackBlastTriggered: false
+        };
+
+        state.screenShake = 12;
+        state.screenFlash = 0.6;
+        state.screenFlashColor = '#ef4444';
+        sound.playCharacterMp3('xiaowu', () => sound.playBossWarning());
+        updateHUD();
+      }
+
+      function launchNextBossQuestion() {
+        const b = state.bossBattle;
+        if (!b) return;
+        b.phase = 'quiz';
+        openQuizChallenge({
+          mode: 'boss',
+          charId: 'xiaowu',
+          streak: b.streak,
+          onResult: (isCorrect) => {
+            if (!state.bossBattle) return;
+            if (isCorrect) {
+              b.streak += 1;
+              state.screenShake = 10;
+              state.screenFlash = 0.45;
+              state.screenFlashColor = '#fde047';
+              spawnSparks(b.bossX, b.bossY, '#fde047', 22);
+              if (b.streak >= 3) {
+                // DEFEATED BOSS!
+                b.phase = 'defeat';
+                b.defeatT = 0;
+                b.defeatStartX = b.bossX;
+                b.defeatStartY = b.bossY;
+                b.marbleStartX = b.marble.x;
+                b.marbleStartY = b.marble.y;
+                sound.stopCharacterMp3();
+                sound.playBossDefeat();
+              } else {
+                launchNextBossQuestion();
+              }
+            } else {
+              // FAILED -> BOSS ULTIMATE: 暗黑領域・猩紅審判爆彈 -> Blast marble into 再加油 (slot 2)
+              b.phase = 'attack';
+              b.attackT = 0;
+              b.marbleStartX = b.marble.x;
+              b.marbleStartY = b.marble.y;
+              sound.playBossBlast();
+            }
+          }
+        });
+      }
+
+      // =========================================================================
+      // 11. LAUNCH & PHYSICS SIMULATION (MULTI-MARBLE SUPPORT)
+      // =========================================================================
+      function launchMarble(power) {
+        if (state.activeMarbles.length > 0 || state.xinxinAnim || state.rescueAnim || state.bossBattle) return;
+        if (state.marblesLeft <= 0) {
+          state.marblesLeft = MAX_MARBLES;
+          updateHUD();
+          showToast('✨ 已補充 1 顆彈珠！', 'candy');
+          return;
+        }
+
+        state.marblesLeft -= 1;
+        const clampedPower = Math.max(0.28, Math.min(1, power));
+        const launchSpeed = 880 + clampedPower * 660;
+        const willTriggerXinxin = Math.random() < (helperConfig.xinxin.prob || 0) / 100;
+
+        const newMarble = {
+          x: (BOARD.laneLeft + BOARD.right) / 2,
+          y: BOARD.bottom - 54,
+          vx: 0,
+          vy: -launchSpeed,
+          r: BOARD.marbleRadius,
+          angle: 0,
+          inLane: true,
+          stuckTimer: 0,
+          pendingXinxin: willTriggerXinxin,
+          isClone: false
+        };
+        state.activeMarbles.push(newMarble);
+
+        sound.playLaunch(clampedPower);
+        spawnSparks(newMarble.x, newMarble.y + 8, '#fde047', 12);
+        updateHUD();
+      }
+
+      function collideWithBarricades(m) {
+        for (let i = 0; i < barricades.length; i++) {
+          const bar = barricades[i];
+          const dx = bar.x2 - bar.x1;
+          const dy = bar.y2 - bar.y1;
+          const lenSq = dx * dx + dy * dy;
+          let t = ((m.x - bar.x1) * dx + (m.y - bar.y1) * dy) / lenSq;
+          t = Math.max(0, Math.min(1, t));
+          const cx = bar.x1 + t * dx;
+          const cy = bar.y1 + t * dy;
+          const distX = m.x - cx;
+          const distY = m.y - cy;
+          const dist = Math.hypot(distX, distY);
+          const minDist = m.r + bar.r;
+          if (dist < minDist && dist > 0.001) {
+            const nx = distX / dist;
+            const ny = distY / dist;
+            m.x = cx + nx * (minDist + 0.6);
+            m.y = cy + ny * (minDist + 0.6);
+            const vn = m.vx * nx + m.vy * ny;
+            if (vn < 0) {
+              const rest = bar.isWire ? 0.78 : 0.85;
+              m.vx -= (1 + rest) * vn * nx;
+              m.vy -= (1 + rest) * vn * ny;
+              // Gently push toward center so direct drops into Grand Prize are hard
+              const inwardPush = bar.x1 < BOARD.archCenterX ? 95 : -95;
+              m.vx += inwardPush;
+              m.vy -= 45;
+              sound.playMetalClang();
+              spawnSparks(cx, cy, bar.isWire ? '#e2e8f0' : '#facc15', 7);
+            }
+          }
+        }
+      }
+
+      function stepMarblePhysics(dt) {
+        if (state.activeMarbles.length === 0 || state.xinxinAnim || state.rescueAnim || state.bossBattle) return;
+
+        const subSteps = 4;
+        const subDt = dt / subSteps;
+        const gravity = 820;
+
+        for (let s = 0; s < subSteps; s++) {
+          for (let mi = state.activeMarbles.length - 1; mi >= 0; mi--) {
+            const m = state.activeMarbles[mi];
+            m.vy += gravity * subDt;
+            m.vx *= Math.pow(0.994, subDt * 60);
+            m.vy *= Math.pow(0.996, subDt * 60);
+
+            m.x += m.vx * subDt;
+            m.y += m.vy * subDt;
+            m.angle += (m.vx * 0.035 + m.vy * 0.01) * subDt;
+
+            if (m.inLane) {
+              if (m.x + m.r > BOARD.right) {
+                m.x = BOARD.right - m.r;
+                m.vx = -Math.abs(m.vx) * 0.4;
+              }
+              if (m.y > BOARD.archCenterY && m.x - m.r < BOARD.laneLeft) {
+                m.x = BOARD.laneLeft + m.r;
+                m.vx = Math.abs(m.vx) * 0.4;
+              }
+              if (m.y <= BOARD.archCenterY && m.x < BOARD.laneLeft) {
+                m.inLane = false;
+              }
+            } else {
+              if (m.x - m.r < BOARD.left) {
+                m.x = BOARD.left + m.r;
+                m.vx = Math.abs(m.vx) * 0.68;
+                sound.playPegHit(Math.abs(m.vx));
+              }
+              if (m.y > BOARD.archCenterY && m.x + m.r > BOARD.laneLeft) {
+                m.x = BOARD.laneLeft - m.r;
+                m.vx = -Math.abs(m.vx) * 0.68;
+                sound.playPegHit(Math.abs(m.vx));
+              }
+
+              // Trigger Santa Xin-Xin once marble enters upper playfield
+              if (m.pendingXinxin && m.x < BOARD.laneLeft - 36 && m.y > 88) {
+                m.pendingXinxin = false;
+                triggerXinxinSplit(m);
+                return;
+              }
+            }
+
+            // Top Semicircular Arch
+            if (m.y < BOARD.archCenterY) {
+              const dx = m.x - BOARD.archCenterX;
+              const dy = m.y - BOARD.archCenterY;
+              const dist = Math.hypot(dx, dy);
+              const maxR = BOARD.archRadius - m.r;
+              if (dist > maxR) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                m.x = BOARD.archCenterX + nx * maxR;
+                m.y = BOARD.archCenterY + ny * maxR;
+                const vn = m.vx * nx + m.vy * ny;
+                if (vn > 0) {
+                  m.vx -= 1.62 * vn * nx;
+                  m.vy -= 1.62 * vn * ny;
+                  if (m.inLane && m.x < BOARD.archCenterX + 40) {
+                    m.inLane = false;
+                  }
+                }
+              }
+            }
+
+            // Peg Collisions
+            for (let i = 0; i < pegs.length; i++) {
+              const p = pegs[i];
+              const dx = m.x - p.x;
+              const dy = m.y - p.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = m.r + p.r;
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                m.x = p.x + nx * (minDist + 0.4);
+                m.y = p.y + ny * (minDist + 0.4);
+                const vn = m.vx * nx + m.vy * ny;
+                if (vn < 0) {
+                  const rest = 0.66;
+                  m.vx -= (1 + rest) * vn * nx;
+                  m.vy -= (1 + rest) * vn * ny;
+                  m.vx += (Math.random() - 0.5) * 38;
+                  p.glow = 1.0;
+                  sound.playPegHit(Math.hypot(m.vx, m.vy));
+                  spawnSparks(p.x, p.y, '#fef08a', 4);
+                }
+              }
+            }
+
+            // Bumper Collisions
+            for (let i = 0; i < bumpers.length; i++) {
+              const b = bumpers[i];
+              const dx = m.x - b.x;
+              const dy = m.y - b.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = m.r + b.r;
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                m.x = b.x + nx * (minDist + 0.5);
+                m.y = b.y + ny * (minDist + 0.5);
+                const bounceSpd = Math.max(360, Math.hypot(m.vx, m.vy) * 1.12);
+                m.vx = nx * bounceSpd + (Math.random() - 0.5) * 40;
+                m.vy = ny * bounceSpd;
+                b.pulse = 1.0;
+                sound.playBumperHit();
+                spawnSparks(b.x, b.y, '#38bdf8', 12);
+              }
+            }
+
+            // Grand Prize Barricade Obstacles
+            if (!m.inLane) {
+              collideWithBarricades(m);
+            }
+
+            // Slot Divider Walls
+            if (!m.inLane && m.y + m.r > BOARD.slotTopY) {
+              for (let i = 1; i < slotBounds.length; i++) {
+                const wallX = slotBounds[i].x1;
+                if (Math.abs(m.x - wallX) < m.r + 2.5) {
+                  if (m.x < wallX) {
+                    m.x = wallX - m.r - 2.5;
+                    m.vx = -Math.abs(m.vx) * 0.5;
+                  } else {
+                    m.x = wallX + m.r + 2.5;
+                    m.vx = Math.abs(m.vx) * 0.5;
+                  }
+                }
+              }
+            }
+
+            // Check Landing in One of the 5 Bottom Slots
+            if (!m.inLane && m.y >= BOARD.slotBottomY - 34) {
+              let landedIdx = 2;
+              for (let i = 0; i < slotBounds.length; i++) {
+                if (m.x >= slotBounds[i].x1 && m.x <= slotBounds[i].x2) {
+                  landedIdx = i;
+                  break;
+                }
+              }
+
+              const landedMarble = m;
+              state.activeMarbles.splice(mi, 1);
+
+              // Check Mystery Helper Trigger!
+              if (landedIdx === 2) {
+                const pRui = (helperConfig.rui.prob || 0) / 100;
+                const pQing = (helperConfig.qing.prob || 0) / 100;
+                const roll = Math.random();
+                if (roll < pRui) {
+                  triggerHeroRescue('rui', landedMarble, landedIdx);
+                  return;
+                } else if (roll < pRui + pQing) {
+                  triggerHeroRescue('qing', landedMarble, landedIdx);
+                  return;
+                }
+              } else if (landedIdx === 3) {
+                if (Math.random() < (helperConfig.cheng.prob || 0) / 100) {
+                  triggerHeroRescue('cheng', landedMarble, landedIdx);
+                  return;
+                }
+              } else if (landedIdx === 1) {
+                if (Math.random() < (helperConfig.youyou.prob || 0) / 100) {
+                  triggerHeroRescue('youyou', landedMarble, landedIdx);
+                  return;
+                }
+              }
+
+              settleSlotReward(landedIdx);
+            }
+          }
+
+          // Marble-to-Marble Elastic Collisions
+          for (let i = 0; i < state.activeMarbles.length; i++) {
+            for (let j = i + 1; j < state.activeMarbles.length; j++) {
+              const a = state.activeMarbles[i];
+              const b = state.activeMarbles[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy);
+              const minDist = a.r + b.r;
+              if (dist < minDist && dist > 0.001) {
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minDist - dist) * 0.52;
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const vn = rvx * nx + rvy * ny;
+                if (vn < 0) {
+                  const imp = -0.88 * vn;
+                  a.vx -= imp * nx;
+                  a.vy -= imp * ny;
+                  b.vx += imp * nx;
+                  b.vy += imp * ny;
+                  sound.playPegHit(Math.abs(vn) * 1.2);
+                  spawnSparks((a.x + b.x) / 2, (a.y + b.y) / 2, '#fef08a', 5);
+                }
+              }
+            }
+          }
+        }
+
+        // Anti-stuck nudge
+        state.activeMarbles.forEach((m) => {
+          const speed = Math.hypot(m.vx, m.vy);
+          if (speed < 25) {
+            m.stuckTimer += dt;
+            if (m.stuckTimer > 1.1) {
+              m.vx += (Math.random() < 0.5 ? -1 : 1) * 140;
+              m.vy -= 120;
+              m.stuckTimer = 0;
+            }
+          } else {
+            m.stuckTimer = 0;
+          }
+        });
+      }
+
+      // =========================================================================
+      // 12. UPDATE ANIMATIONS (XIN-XIN, HERO RESCUE, BOSS BATTLE, PARTICLES)
+      // =========================================================================
+      function updateAnimations(dt) {
+        if (state.screenShake > 0) state.screenShake = Math.max(0, state.screenShake - dt * 28);
+        if (state.screenFlash > 0) state.screenFlash = Math.max(0, state.screenFlash - dt * 1.9);
+
+        pegs.forEach(p => { if (p.glow > 0) p.glow = Math.max(0, p.glow - dt * 3.5); });
+        bumpers.forEach(b => { if (b.pulse > 0) b.pulse = Math.max(0, b.pulse - dt * 4.0); });
+        for (let i = 0; i < state.slotFlash.length; i++) {
+          if (state.slotFlash[i] > 0) state.slotFlash[i] = Math.max(0, state.slotFlash[i] - dt * 1.6);
+        }
+
+        // Update particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.life -= dt;
+          if (pt.life <= 0) {
+            state.particles.splice(i, 1);
+            continue;
+          }
+          pt.vy += (pt.gravity || 0) * dt;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.alpha = Math.max(0, pt.life / pt.maxLife);
+        }
+
+        // 1. Update Santa Xin-Xin Reindeer Sleigh Split Animation
+        const xAnim = state.xinxinAnim;
+        if (xAnim) {
+          xAnim.t += dt;
+          xAnim.snowFlakes.forEach((sf) => {
+            sf.y += sf.vy * dt;
+            sf.x += sf.vx * dt;
+            if (sf.y > LOGICAL_H) { sf.y = -8; sf.x = Math.random() * LOGICAL_W; }
+            if (sf.x < 0) sf.x = LOGICAL_W;
+            if (sf.x > LOGICAL_W) sf.x = 0;
+          });
+
+          if (xAnim.phase === 'freeze') {
+            if (xAnim.t >= xAnim.freezeDuration) {
+              xAnim.phase = 'sleigh';
+              xAnim.t = 0;
+              state.screenShake = 8;
+              state.screenFlash = 0.45;
+              state.screenFlashColor = '#fef08a';
+            }
+          } else if (xAnim.phase === 'sleigh') {
+            const p = Math.min(1, xAnim.t / xAnim.sleighDuration);
+            xAnim.sleighX = -150 + p * (LOGICAL_W + 300);
+            const targetY = Math.max(125, Math.min(285, xAnim.sourceMarble.y - 18));
+            xAnim.sleighY = targetY + Math.sin(p * Math.PI * 3) * 18;
+
+            if (Math.random() < 0.9) {
+              spawnTurboSparks(xAnim.sleighX - 24, xAnim.sleighY + 12, '#fef08a', '#ffffff');
+              if (Math.random() < 0.5) spawnSparks(xAnim.sleighX, xAnim.sleighY, '#ef4444', 2);
+            }
+
+            if (!xAnim.splitDone && xAnim.sleighX >= xAnim.sourceMarble.x - 10) {
+              xAnim.splitDone = true;
+              const m = xAnim.sourceMarble;
+              const cloneMarble = {
+                x: Math.min(BOARD.laneLeft - m.r - 4, m.x + 18),
+                y: m.y - 6,
+                vx: Math.max(95, Math.abs(m.vx) * 0.75 + 115),
+                vy: Math.min(-40, m.vy - 95),
+                r: m.r,
+                angle: 0,
+                inLane: false,
+                stuckTimer: 0,
+                pendingXinxin: false,
+                isClone: true
+              };
+              m.x = Math.max(BOARD.left + m.r + 4, m.x - 14);
+              m.vx = -Math.max(85, Math.abs(m.vx) * 0.75 + 95);
+              m.vy = Math.min(-30, m.vy - 80);
+              state.activeMarbles.push(cloneMarble);
+
+              state.screenShake = 14;
+              state.screenFlash = 0.72;
+              state.screenFlashColor = '#fef08a';
+              sound.playMagicSplit();
+              spawnConfetti(m.x + 12, m.y);
+              showToast('🎅 聖誕魔法！彈珠 1 顆變 2 顆啦！✨', 'jackpot');
+              updateHUD();
+            }
+
+            if (p >= 1) {
+              state.xinxinAnim = null;
+              sound.stopCharacterMp3();
+              updateHUD();
+            }
+          }
+        }
+
+        // 2. Update Mystery Helper Rescue Animation
+        const r = state.rescueAnim;
+        if (r) {
+          r.t += dt;
+          if (r.phase === 'freeze') {
+            if (r.t >= r.freezeDuration) {
+              if (helperConfig.quizEnabled) {
+                r.phase = 'quiz';
+                openQuizChallenge({
+                  mode: 'hero',
+                  charId: r.heroId,
+                  onResult: (isCorrect) => {
+                    if (!state.rescueAnim) return;
+                    if (isCorrect) {
+                      r.phase = 'action';
+                      r.t = 0;
+                      state.screenShake = 15;
+                      state.screenFlash = 0.7;
+                      state.screenFlashColor = '#fef08a';
+                    } else {
+                      const origSlot = r.originalSlotIdx;
+                      state.rescueAnim = null;
+                      sound.stopCharacterMp3();
+                      settleSlotReward(origSlot);
+                    }
+                  }
+                });
+              } else {
+                r.phase = 'action';
+                r.t = 0;
+                state.screenShake = 15;
+                state.screenFlash = 0.7;
+                state.screenFlashColor = '#fef08a';
+              }
+            }
+          } else if (r.phase === 'action') {
+            const p = Math.min(1, r.t / r.actionDuration);
+            // Parabolic high arc over barricades toward Grand Prize
+            const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            r.marble.x = r.startX + (r.targetX - r.startX) * ease;
+            const arcLift = Math.sin(p * Math.PI) * 230;
+            r.marble.y = r.startY + (r.targetY - r.startY) * ease - arcLift;
+            r.marble.angle += dt * 18;
+
+            if (r.heroId === 'youyou') {
+              spawnTurboSparks(r.marble.x, r.marble.y, '#a3e635', '#fef08a');
+            } else if (r.heroId === 'qing') {
+              spawnTurboSparks(r.marble.x, r.marble.y, '#38bdf8', '#ffffff');
+            } else if (r.heroId === 'cheng') {
+              spawnTurboSparks(r.marble.x, r.marble.y, '#fb7185', '#fecdd3');
+            } else {
+              spawnTurboSparks(r.marble.x, r.marble.y, '#facc15', '#f97316');
+            }
+
+            if (p >= 1) {
+              const targetIdx = r.targetSlotIdx;
+              const origIdx = r.originalSlotIdx;
+              const finalMarble = { ...r.marble };
+              state.rescueAnim = null;
+              sound.stopCharacterMp3();
+
+              // Check Final Boss Xiao Wu Intercept!
+              if (Math.random() < (helperConfig.xiaowu.prob || 0) / 100) {
+                startBossXiaoWuBattle(finalMarble, targetIdx, origIdx);
+              } else {
+                settleSlotReward(targetIdx);
+              }
+            }
+          }
+        }
+
+        // 3. Update Final Boss Xiao Wu Battle
+        const b = state.bossBattle;
+        if (b) {
+          b.t += dt;
+          if (b.phase === 'freeze') {
+            if (b.t >= b.freezeDuration) {
+              launchNextBossQuestion();
+            }
+          } else if (b.phase === 'defeat') {
+            b.defeatT += dt;
+            const p = Math.min(1, b.defeatT / b.defeatDuration);
+            const targetSlot = slotBounds[b.targetSlotIdx];
+
+            if (p < 0.24) {
+              // Phase 1: Golden KO hit-stop & dizzy Boss shake (Cry Frame 0)
+              const shakeAmt = 9 + (p / 0.24) * 7;
+              state.screenShake = Math.max(state.screenShake, 7);
+              b.bossX = b.defeatStartX + (Math.random() - 0.5) * shakeAmt;
+              b.bossY = b.defeatStartY + (Math.random() - 0.5) * shakeAmt;
+              b.bossScale = 1 + Math.sin(b.defeatT * 45) * 0.06;
+              b.bossRot = bossCrySheet ? 0 : (Math.random() - 0.5) * 0.22;
+              b.marble.x = b.marbleStartX;
+              b.marble.y = b.marbleStartY - Math.sin((p / 0.24) * Math.PI) * 20;
+              b.marble.angle += dt * 16;
+              if (Math.random() < 0.85) {
+                spawnSparks(b.defeatStartX, b.defeatStartY, Math.random() < 0.5 ? '#fde047' : '#f87171', 3);
+              }
+            } else if (p < 0.68) {
+              // Phase 2: Sitting & bawling waterfall tears (Cry Frames 1 & 2) while marble glides into Grand Prize
+              if (!b.cryBurstTriggered) {
+                b.cryBurstTriggered = true;
+                state.screenShake = 14;
+                state.screenFlash = 0.72;
+                state.screenFlashColor = '#fde047';
+                spawnConfetti(b.defeatStartX, b.defeatStartY);
+              }
+              const kCry = (p - 0.24) / 0.44;
+              b.bossX = b.defeatStartX + Math.sin(b.defeatT * 28) * 3;
+              b.bossY = b.defeatStartY + 12;
+              b.bossScale = 1.04;
+              b.bossRot = 0;
+              if (Math.random() < 0.85) {
+                spawnSparks(b.bossX - 18, b.bossY - 10, '#38bdf8', 2);
+                spawnSparks(b.bossX + 18, b.bossY - 10, '#7dd3fc', 2);
+              }
+              b.marble.x = b.marbleStartX + (targetSlot.cx - b.marbleStartX) * kCry;
+              b.marble.y = b.marbleStartY + (targetSlot.holeY - 10 - b.marbleStartY) * kCry;
+              b.marble.angle += dt * 14;
+            } else {
+              // Phase 3: Crying & running away off-screen / Team Rocket star vanish (Cry Frame 3)
+              const kRun = (p - 0.68) / 0.32;
+              if (bossCrySheet) {
+                b.bossX = b.defeatStartX + kRun * (LOGICAL_W - b.defeatStartX + 120);
+                b.bossY = b.defeatStartY + 10 - Math.abs(Math.sin(kRun * Math.PI * 5)) * 18;
+                b.bossScale = Math.max(0.45, 1.0 - kRun * 0.45);
+                b.bossRot = 0;
+              } else {
+                b.bossX = b.defeatStartX + kRun * (LOGICAL_W - 40 - b.defeatStartX);
+                b.bossY = b.defeatStartY - kRun * (b.defeatStartY - 40);
+                b.bossScale = Math.max(0.05, 1 - kRun * 0.95);
+                b.bossRot = kRun * Math.PI * 10;
+              }
+              b.marble.x = targetSlot.cx;
+              b.marble.y = targetSlot.holeY - 8;
+            }
+
+            if (p >= 1) {
+              const winSlotIdx = b.targetSlotIdx;
+              state.bossBattle = null;
+              sound.stopCharacterMp3();
+              settleSlotReward(winSlotIdx);
+            }
+          } else if (b.phase === 'attack') {
+            // Boss Ultimate: 💀 暗黑領域・猩紅審判爆彈 💀 -> Blast marble into 再加油 (slot 2)
+            b.attackT += dt;
+            const p = Math.min(1, b.attackT / b.attackDuration);
+            const retrySlot = slotBounds[2];
+
+            if (p < 0.45) {
+              // Charge crimson orb
+              state.screenShake = Math.max(state.screenShake, 5);
+              if (Math.random() < 0.7) {
+                spawnSparks(b.bossX, b.bossY - 30, '#ef4444', 3);
+              }
+            } else {
+              if (!b.attackBlastTriggered) {
+                b.attackBlastTriggered = true;
+                state.screenShake = 20;
+                state.screenFlash = 0.85;
+                state.screenFlashColor = '#dc2626';
+                spawnSparks(b.marbleStartX, b.marbleStartY, '#ef4444', 30);
+              }
+              const k = (p - 0.45) / 0.55;
+              const ease = 1 - Math.pow(1 - k, 2);
+              b.marble.x = b.marbleStartX + (retrySlot.cx - b.marbleStartX) * ease;
+              b.marble.y = b.marbleStartY + (retrySlot.holeY - 10 - b.marbleStartY) * ease - Math.sin(k * Math.PI) * 140;
+              b.marble.angle += dt * 26;
+              spawnTurboSparks(b.marble.x, b.marble.y, '#ef4444', '#18181b');
+            }
+
+            if (p >= 1) {
+              state.bossBattle = null;
+              sound.stopCharacterMp3();
+              settleSlotReward(2); // Force settle into 再加油!
+            }
+          }
+        }
+      }
+
+      // =========================================================================
+      // 13. CANVAS RENDERING HELPERS
+      // =========================================================================
+      function drawMarble(ctx, m) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+
+        // Drop shadow
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.beginPath();
+        ctx.arc(2.5, 3.5, m.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Glass Sphere Base
+        const grad = ctx.createRadialGradient(-m.r * 0.35, -m.r * 0.35, 1, 0, 0, m.r);
+        if (m.isClone) {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.28, '#fef08a');
+          grad.addColorStop(0.72, '#ef4444');
+          grad.addColorStop(1, '#7f1d1d');
+        } else {
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.25, '#e0f2fe');
+          grad.addColorStop(0.75, '#0284c7');
+          grad.addColorStop(1, '#1e3a8a');
+        }
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cat's-eye internal ribbon
+        ctx.save();
+        ctx.rotate(m.angle || 0);
+        ctx.fillStyle = m.isClone ? 'rgba(134, 239, 172, 0.9)' : 'rgba(250, 204, 21, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.r * 0.72, m.r * 0.26, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Specular highlight
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.beginPath();
+        ctx.ellipse(-m.r * 0.32, -m.r * 0.34, m.r * 0.28, m.r * 0.16, -0.6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawHeroBadgeOnCanvas(ctx, img, x, y, radius, borderColor, bgColor, label) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.shadowColor = borderColor;
+        ctx.shadowBlur = 22;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+
+        if (img) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(0, 0, radius - 3, 0, Math.PI * 2);
+          ctx.clip();
+          const iw = img.naturalWidth || img.width;
+          const ih = img.naturalHeight || img.height;
+          const scale = Math.max((radius * 2) / iw, (radius * 2) / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+          ctx.restore();
+        }
+
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = borderColor;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        if (label) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.beginPath();
+          ctx.roundRect(-radius * 0.9, radius - 12, radius * 1.8, 26, 13);
+          ctx.fill();
+          ctx.strokeStyle = borderColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, radius + 1);
+        }
+        ctx.restore();
+      }
+
+      function drawHeroSpriteOnCanvas(ctx, sheet, frameIdx, x, y, drawSize, scaleX, glowColor, label) {
+        const sw = (sheet.naturalWidth || sheet.width) / 4;
+        const sh = sheet.naturalHeight || sheet.height;
+        const aspect = sw / sh;
+        const dh = drawSize;
+        const dw = dh * aspect;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.shadowColor = glowColor;
+        ctx.shadowBlur = 26;
+        ctx.save();
+        ctx.scale(scaleX || 1, 1);
+        ctx.drawImage(sheet, frameIdx * sw, 0, sw, sh, -dw / 2, -dh / 2, dw, dh);
+        ctx.restore();
+
+        if (label) {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.beginPath();
+          ctx.roundRect(-84, dh / 2 - 4, 168, 24, 12);
+          ctx.fill();
+          ctx.strokeStyle = glowColor;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#fef08a';
+          ctx.font = '900 12px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(label, 0, dh / 2 + 8);
+        }
+        ctx.restore();
+      }
+
+      function drawFreezeDramaticOverlay(ctx, charId, remainSec, totalSec, isBoss) {
+        const cfg = helperConfig[charId];
+        const img = helperImages[charId];
+        const accent = isBoss ? '#ef4444' : (charId === 'xinxin' ? '#facc15' : (charId === 'qing' ? '#38bdf8' : (charId === 'cheng' ? '#fb7185' : (charId === 'youyou' ? '#a3e635' : '#facc15'))));
+
+        ctx.save();
+        ctx.fillStyle = isBoss ? 'rgba(40, 5, 10, 0.8)' : (charId === 'xinxin' ? 'rgba(15, 42, 28, 0.78)' : 'rgba(12, 16, 32, 0.76)');
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Anime Speed Lines
+        ctx.save();
+        ctx.translate(LOGICAL_W / 2, LOGICAL_H * 0.41);
+        const rays = 24;
+        for (let i = 0; i < rays; i++) {
+          const ang = (i / rays) * Math.PI * 2 + performance.now() * 0.0006;
+          ctx.fillStyle = i % 2 === 0 ? `${accent}33` : 'rgba(255,255,255,0.08)';
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.arc(0, 0, 480, ang, ang + 0.09);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Top Dramatic Banner
+        ctx.fillStyle = isBoss ? '#991b1b' : (charId === 'xinxin' ? '#b91c1c' : '#1e1b4b');
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(20, 62, LOGICAL_W - 40, 48, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 15px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(cfg.title, LOGICAL_W / 2, 86);
+
+        // Large Character Portrait Cutout
+        drawHeroBadgeOnCanvas(ctx, img, LOGICAL_W / 2, LOGICAL_H * 0.41, 88, accent, isBoss ? '#450a0a' : (charId === 'xinxin' ? '#7f1d1d' : '#1e293b'), cfg.name);
+
+        // Speech Bubble
+        const by = LOGICAL_H * 0.65;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.roundRect(26, by - 36, LOGICAL_W - 52, 54, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#1e293b';
+        ctx.font = '900 14px "Noto Sans TC", sans-serif';
+        ctx.fillText(`「${cfg.speech}」`, LOGICAL_W / 2, by - 9);
+
+        // Countdown Energy Charge Bar
+        const barW = LOGICAL_W - 88;
+        const bx = 44;
+        const pct = Math.max(0, Math.min(1, 1 - remainSec / totalSec));
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+        ctx.beginPath();
+        ctx.roundRect(bx, by + 44, barW, 14, 7);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(bx, by + 44, barW * pct, 14, 7);
+        ctx.fill();
+
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 13px "Noto Sans TC", sans-serif';
+        const countdownTxt = isBoss
+          ? `⚠️ 大魔王挑戰倒數 ${remainSec.toFixed(1)}s`
+          : (charId === 'xinxin' ? `🛷 麋鹿雪橇降臨倒數 ${remainSec.toFixed(1)}s` : `⚡ 問答解鎖倒數 ${remainSec.toFixed(1)}s`);
+        ctx.fillText(countdownTxt, LOGICAL_W / 2, by + 30);
+        ctx.restore();
+      }
+
+      // Draw Animated Reindeer Pulling Santa Sleigh Carrying Santa Xin-Xin
+      function drawXinxinSleighAndReindeer(ctx, x, y, t) {
+        const sheet = helperSheets.xinxin;
+        const img = helperImages.xinxin;
+
+        if (sheet) {
+          const frameIdx = Math.floor(t * 10) % 4;
+          drawHeroSpriteOnCanvas(ctx, sheet, frameIdx, x, y, 220, 1, '#fef08a', '🎅 聖誕小馨馨・分身奇蹟！');
+          return;
+        }
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        // Magical Golden Stardust Ribbon Trail
+        const trailGrad = ctx.createLinearGradient(-150, 0, 20, 0);
+        trailGrad.addColorStop(0, 'rgba(254, 240, 138, 0)');
+        trailGrad.addColorStop(1, 'rgba(254, 240, 138, 0.72)');
+        ctx.strokeStyle = trailGrad;
+        ctx.lineWidth = 22;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-150, 14);
+        ctx.quadraticCurveTo(-80, 26 + Math.sin(t * 14) * 8, -22, 16);
+        ctx.stroke();
+
+        // Golden Reins
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(14, -4);
+        ctx.quadraticCurveTo(46, 8, 72, -6);
+        ctx.stroke();
+
+        // Galloping Rudolph Reindeer
+        ctx.save();
+        const gallopY = Math.sin(t * 18) * 6;
+        ctx.translate(82, -2 + gallopY);
+        const legSwing = Math.sin(t * 20) * 14;
+        ctx.strokeStyle = '#78350f';
+        ctx.lineWidth = 5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-16, 12); ctx.lineTo(-24 - legSwing * 0.5, 30);
+        ctx.moveTo(-8, 12); ctx.lineTo(-10 + legSwing * 0.5, 32);
+        ctx.moveTo(12, 10); ctx.lineTo(20 + legSwing * 0.6, 28);
+        ctx.moveTo(18, 10); ctx.lineTo(28 - legSwing * 0.4, 24);
+        ctx.stroke();
+
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(0, 4, 26, 14, -0.08, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(14, -6);
+        ctx.lineTo(22, 10);
+        ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(21, 10, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath();
+        ctx.ellipse(24, -12, 14, 10, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = '#fde68a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(20, -20); ctx.lineTo(14, -36); ctx.moveTo(17, -28); ctx.lineTo(24, -34);
+        ctx.moveTo(26, -20); ctx.lineTo(30, -37); ctx.moveTo(28, -28); ctx.lineTo(36, -32);
+        ctx.stroke();
+
+        ctx.shadowColor = '#ef4444';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(38, -11, 5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#18181b';
+        ctx.beginPath();
+        ctx.arc(27, -14, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Santa Xin-Xin Riding Inside Sleigh
+        drawHeroBadgeOnCanvas(ctx, img, -18, -26, 36, '#fef08a', '#7f1d1d', '');
+
+        // Glowing Vintage Lantern
+        const lGlow = ctx.createRadialGradient(22, -20, 2, 22, -20, 24);
+        lGlow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+        lGlow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+        ctx.fillStyle = lGlow;
+        ctx.beginPath();
+        ctx.arc(22, -20, 24, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fef08a';
+        ctx.strokeStyle = '#44403c';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(16, -28, 12, 16, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // Golden Sleigh Runners & Red Sleigh Body
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-64, 30);
+        ctx.lineTo(28, 30);
+        ctx.quadraticCurveTo(44, 30, 44, 14);
+        ctx.stroke();
+
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-58, -10);
+        ctx.quadraticCurveTo(-56, 22, -30, 22);
+        ctx.lineTo(18, 22);
+        ctx.quadraticCurveTo(32, 22, 34, 4);
+        ctx.lineTo(16, 2);
+        ctx.quadraticCurveTo(-6, 6, -34, -10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#16a34a';
+        ctx.fillRect(-52, -24, 16, 16);
+        ctx.fillStyle = '#fde047';
+        ctx.fillRect(-46, -24, 4, 16);
+        ctx.fillRect(-52, -18, 16, 4);
+
+        ctx.fillStyle = 'rgba(127, 29, 29, 0.92)';
+        ctx.beginPath();
+        ctx.roundRect(-64, 36, 128, 22, 11);
+        ctx.fill();
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.font = '900 11px "Noto Sans TC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('🎅 聖誕小馨馨・分身奇蹟！', 0, 47);
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 14. MAIN RENDER SCENE
+      // =========================================================================
+      function renderScene() {
+        ctx.save();
+        if (state.screenShake > 0.2) {
+          ctx.translate((Math.random() - 0.5) * state.screenShake, (Math.random() - 0.5) * state.screenShake);
+        }
+
+        // 1. Wooden Board Background with Grain
+        const woodGrad = ctx.createLinearGradient(0, 0, LOGICAL_W, 0);
+        woodGrad.addColorStop(0, '#9a5828');
+        woodGrad.addColorStop(0.5, '#b66d34');
+        woodGrad.addColorStop(1, '#8c4b1e');
+        ctx.fillStyle = woodGrad;
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        ctx.strokeStyle = 'rgba(72, 32, 8, 0.16)';
+        ctx.lineWidth = 2;
+        for (let gx = 16; gx < LOGICAL_W; gx += 22) {
+          ctx.beginPath();
+          ctx.moveTo(gx, 0);
+          ctx.lineTo(gx, LOGICAL_H);
+          ctx.stroke();
+        }
+
+        // 2. Top Teal Corner Accents & Semicircular Chrome Arch Rail
+        ctx.fillStyle = '#0f766e';
+        ctx.beginPath();
+        ctx.moveTo(BOARD.left, BOARD.top);
+        ctx.lineTo(BOARD.right, BOARD.top);
+        ctx.lineTo(BOARD.right, BOARD.archCenterY);
+        ctx.arc(BOARD.archCenterX, BOARD.archCenterY, BOARD.archRadius, 0, Math.PI, true);
+        ctx.closePath();
+        ctx.fill();
+
+        // Corner Stars
+        [[48, 56], [412, 56]].forEach(([sx, sy]) => {
+          ctx.fillStyle = '#facc15';
+          ctx.strokeStyle = '#92400e';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? 15 : 6.5;
+            const ang = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) ctx.moveTo(sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad);
+            else ctx.lineTo(sx + Math.cos(ang) * rad, sy + Math.sin(ang) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        });
+
+        // Metallic Arch Rail
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(BOARD.archCenterX, BOARD.archCenterY, BOARD.archRadius, Math.PI, 0);
+        ctx.stroke();
+
+        // Launch Lane Divider Wall & One-Way Gate
+        ctx.fillStyle = '#7c3f1d';
+        ctx.fillRect(BOARD.laneLeft - 3, BOARD.archCenterY, 6, BOARD.bottom - BOARD.archCenterY);
+        ctx.strokeStyle = '#84cc16';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(BOARD.laneLeft, BOARD.archCenterY);
+        ctx.lineTo(BOARD.laneLeft + 16, BOARD.archCenterY - 26);
+        ctx.stroke();
+
+        // Decorative Side Red Stars
+        for (let sy = 248; sy <= 500; sy += 28) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(32, sy, 4, 0, Math.PI * 2);
+          ctx.arc(BOARD.laneLeft - 12, sy, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3. Bottom 5 Prize Slots
+        slotBounds.forEach((s, idx) => {
+          ctx.fillStyle = s.bg;
+          ctx.fillRect(s.x1, BOARD.slotTopY, s.x2 - s.x1, BOARD.slotBottomY - BOARD.slotTopY);
+
+          ctx.fillStyle = s.accent;
+          ctx.fillRect(s.x1 + 3, BOARD.slotTopY + 5, s.x2 - s.x1 - 6, 70);
+
+          if (state.slotFlash[idx] > 0) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${state.slotFlash[idx] * 0.55})`;
+            ctx.fillRect(s.x1, BOARD.slotTopY, s.x2 - s.x1, BOARD.slotBottomY - BOARD.slotTopY);
+          }
+
+          // Vertical Slot Text
+          ctx.fillStyle = s.textColor;
+          ctx.font = s.type === 'jackpot' ? '900 18px "Noto Sans TC", sans-serif' : '900 16px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const chars = s.label.split('');
+          const lineH = chars.length > 3 ? 16 : 21;
+          const startY = BOARD.slotTopY + 40 - ((chars.length - 1) * lineH) / 2;
+          chars.forEach((ch, ci) => {
+            ctx.fillText(ch, s.cx, startY + ci * lineH);
+          });
+
+          // Dark Slot Hole
+          ctx.fillStyle = '#1c0f06';
+          ctx.strokeStyle = '#78350f';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(s.cx, s.holeY, s.holeR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Divider Post
+          if (idx > 0) {
+            ctx.fillStyle = '#58290f';
+            ctx.fillRect(s.x1 - 2.5, BOARD.slotTopY, 5, BOARD.slotBottomY - BOARD.slotTopY);
+            ctx.fillStyle = '#e2e8f0';
+            ctx.beginPath();
+            ctx.arc(s.x1, BOARD.slotTopY, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        // 4. Grand Prize Barricades (Slanted Caution Barricade & Silver Barbed Wire)
+        barricades.forEach((bar) => {
+          ctx.save();
+          if (bar.isWire) {
+            // Silver Barbed Wire Coils
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 2.5;
+            const steps = 6;
+            for (let i = 0; i < steps; i++) {
+              const t = (i + 0.5) / steps;
+              const wx = bar.x1 + (bar.x2 - bar.x1) * t;
+              const wy = bar.y1 + (bar.y2 - bar.y1) * t;
+              ctx.beginPath();
+              ctx.ellipse(wx, wy, 7, 10, 0.3, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bar.x1, bar.y1);
+            ctx.lineTo(bar.x2, bar.y2);
+            ctx.stroke();
+          } else {
+            // Yellow-Black Hazard Barricade Beam
+            const ang = Math.atan2(bar.y2 - bar.y1, bar.x2 - bar.x1);
+            const len = Math.hypot(bar.x2 - bar.x1, bar.y2 - bar.y1);
+            ctx.translate(bar.x1, bar.y1);
+            ctx.rotate(ang);
+            ctx.fillStyle = '#facc15';
+            ctx.strokeStyle = '#18181b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(0, -6.5, len, 13, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = '#18181b';
+            for (let sx = 6; sx < len - 6; sx += 14) {
+              ctx.beginPath();
+              ctx.moveTo(sx, -6);
+              ctx.lineTo(sx + 7, -6);
+              ctx.lineTo(sx + 3, 6);
+              ctx.lineTo(sx - 4, 6);
+              ctx.closePath();
+              ctx.fill();
+            }
+            // Little metallic spikes on top
+            ctx.fillStyle = '#e2e8f0';
+            for (let sx = 8; sx < len - 6; sx += 12) {
+              ctx.beginPath();
+              ctx.moveTo(sx - 3, -6);
+              ctx.lineTo(sx, -13);
+              ctx.lineTo(sx + 3, -6);
+              ctx.closePath();
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+        });
+
+        // 5. Metal Pegs
+        pegs.forEach((p) => {
+          ctx.save();
+          if (p.glow > 0) {
+            ctx.shadowColor = '#fef08a';
+            ctx.shadowBlur = 12 * p.glow;
+          }
+          ctx.fillStyle = p.glow > 0.2 ? '#fef08a' : '#e2e8f0';
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        // 6. 3 Classic Round Bumpers
+        bumpers.forEach((b) => {
+          const rNow = b.r + b.pulse * 4;
+          const bGrad = ctx.createRadialGradient(b.x - 5, b.y - 5, 2, b.x, b.y, rNow);
+          bGrad.addColorStop(0, '#f8fafc');
+          bGrad.addColorStop(0.55, '#94a3b8');
+          bGrad.addColorStop(1, '#1e293b');
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, rNow, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = b.pulse > 0.1 ? '#38bdf8' : '#0f172a';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+          ctx.fillStyle = '#0f172a';
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // 7. Launch Lane Spring Plunger
+        const laneCx = (BOARD.laneLeft + BOARD.right) / 2;
+        const plungerTopY = BOARD.bottom - 52 + state.plungerCharge * 38;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        const coils = 7;
+        for (let i = 0; i <= coils; i++) {
+          const cy = plungerTopY + 10 + (i / coils) * (BOARD.bottom - (plungerTopY + 10));
+          const cx = laneCx + (i % 2 === 0 ? -10 : 10);
+          if (i === 0) ctx.moveTo(laneCx, plungerTopY + 10);
+          else ctx.lineTo(cx, cy);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = state.isCharging ? '#ef4444' : '#d97706';
+        ctx.strokeStyle = '#fef08a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(BOARD.laneLeft + 4, plungerTopY, BOARD.right - BOARD.laneLeft - 8, 12, 4);
+        ctx.fill();
+        ctx.stroke();
+
+        // 8. Resting Ready Marble
+        if (state.activeMarbles.length === 0 && !state.xinxinAnim && !state.rescueAnim && !state.bossBattle && state.marblesLeft > 0) {
+          drawMarble(ctx, { x: laneCx, y: plungerTopY - BOARD.marbleRadius, r: BOARD.marbleRadius, angle: 0 });
+        }
+
+        // 9. Active Marbles
+        state.activeMarbles.forEach((m) => drawMarble(ctx, m));
+
+        // 10. Santa Xin-Xin Reindeer Sleigh Cutscene Overlay
+        const xAnim = state.xinxinAnim;
+        if (xAnim) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+          xAnim.snowFlakes.forEach((sf) => {
+            ctx.beginPath();
+            ctx.arc(sf.x, sf.y, sf.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          if (xAnim.phase === 'freeze') {
+            drawFreezeDramaticOverlay(ctx, 'xinxin', Math.max(0, xAnim.freezeDuration - xAnim.t), xAnim.freezeDuration, false);
+          } else if (xAnim.phase === 'sleigh') {
+            ctx.save();
+            ctx.fillStyle = '#991b1b';
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(22, 54, LOGICAL_W - 44, 46, 15);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 15px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🛷 麋鹿雪橇降臨！彈珠一顆變兩顆！✨', LOGICAL_W / 2, 77);
+            ctx.restore();
+
+            drawXinxinSleighAndReindeer(ctx, xAnim.sleighX, xAnim.sleighY, xAnim.t);
+          }
+        }
+
+        // 11. Mystery Hero Rescue Animation (2x Exaggerated Effects)
+        const r = state.rescueAnim;
+        if (r) {
+          if (r.phase === 'freeze') {
+            drawFreezeDramaticOverlay(ctx, r.heroId, Math.max(0, r.freezeDuration - r.t), r.freezeDuration, false);
+          } else if (r.phase === 'action') {
+            const p = Math.min(1, r.t / r.actionDuration);
+            const sheet = helperSheets[r.heroId];
+            const img = helperImages[r.heroId];
+            const mx = r.marble.x;
+            const my = r.marble.y;
+            const heroColor = r.heroId === 'qing' ? '#38bdf8' : (r.heroId === 'cheng' ? '#fb7185' : (r.heroId === 'youyou' ? '#a3e635' : '#facc15'));
+
+            // Special 2x Aura Effects per Hero
+            ctx.save();
+            if (r.heroId === 'qing') {
+              // Twin Lightning Laser Beam + Lock-on Crosshair
+              ctx.strokeStyle = '#38bdf8';
+              ctx.lineWidth = 18;
+              ctx.shadowColor = '#38bdf8';
+              ctx.shadowBlur = 24;
+              ctx.beginPath();
+              ctx.moveTo(LOGICAL_W / 2, 120);
+              ctx.lineTo(mx, my);
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 6;
+              ctx.stroke();
+            } else if (r.heroId === 'youyou') {
+              // Giant Spinning Beyblade Whirlwind Rings
+              for (let ring = 0; ring < 3; ring++) {
+                ctx.strokeStyle = ring % 2 === 0 ? '#a3e635' : '#fef08a';
+                ctx.lineWidth = 5;
+                ctx.beginPath();
+                ctx.ellipse(mx, my, 46 + ring * 26, 16 + ring * 9, r.t * 10 + ring, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+            } else if (r.heroId === 'cheng') {
+              // Giant Rose Petal Tornado Spiral
+              ctx.strokeStyle = '#fb7185';
+              ctx.lineWidth = 6;
+              ctx.beginPath();
+              ctx.arc(mx, my, 52 + Math.sin(r.t * 16) * 14, 0, Math.PI * 2);
+              ctx.stroke();
+            } else {
+              // Sunflower Golden Shockwave
+              ctx.strokeStyle = '#facc15';
+              ctx.lineWidth = 8;
+              ctx.beginPath();
+              ctx.arc(mx, my, 42 + (r.t * 120) % 70, 0, Math.PI * 2);
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            // Draw Hero Sprite (4 frames) or Large Badge
+            let frameIdx = 0;
+            if (p < 0.18) frameIdx = 0;
+            else if (p < 0.82) frameIdx = Math.floor(r.t * 12) % 2 === 0 ? 1 : 2;
+            else frameIdx = 3;
+
+            const hx = Math.max(85, Math.min(LOGICAL_W - 85, mx));
+            const hy = Math.max(150, my - 65);
+            if (sheet) {
+              drawHeroSpriteOnCanvas(ctx, sheet, frameIdx, hx, hy, 220, mx >= r.startX ? 1 : -1, heroColor, helperConfig[r.heroId].name);
+            } else {
+              drawHeroBadgeOnCanvas(ctx, img, hx, hy, 64, heroColor, '#1e293b', helperConfig[r.heroId].name);
+            }
+
+            drawMarble(ctx, r.marble);
+          }
+        }
+
+        // 12. Final Boss Xiao Wu Battle Rendering
+        const b = state.bossBattle;
+        if (b) {
+          if (b.phase === 'freeze') {
+            drawFreezeDramaticOverlay(ctx, 'xiaowu', Math.max(0, b.freezeDuration - b.t), b.freezeDuration, true);
+          } else if (b.phase === 'defeat') {
+            const p = Math.min(1, b.defeatT / b.defeatDuration);
+            // Golden Victory Light Beam to Grand Prize
+            const targetSlot = slotBounds[b.targetSlotIdx];
+            ctx.save();
+            const beamGrad = ctx.createLinearGradient(targetSlot.cx, 0, targetSlot.cx, LOGICAL_H);
+            beamGrad.addColorStop(0, 'rgba(254, 240, 138, 0.05)');
+            beamGrad.addColorStop(0.6, 'rgba(250, 204, 21, 0.35)');
+            beamGrad.addColorStop(1, 'rgba(254, 240, 138, 0.75)');
+            ctx.fillStyle = beamGrad;
+            ctx.fillRect(targetSlot.x1, 0, targetSlot.x2 - targetSlot.x1, LOGICAL_H);
+            ctx.restore();
+
+            // Victory Banner
+            ctx.save();
+            ctx.fillStyle = '#854d0e';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(22, 58, LOGICAL_W - 44, 48, 16);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '900 16px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🏆 大魔王－小武・徹底擊敗！ 🏆', LOGICAL_W / 2, 82);
+            ctx.restore();
+
+            // Draw Boss Crying 1x4 Sheet OR Spinning Fly-away Badge
+            ctx.save();
+            ctx.translate(b.bossX, b.bossY);
+            ctx.rotate(b.bossRot);
+            ctx.scale(b.bossScale, b.bossScale);
+            if (bossCrySheet) {
+              let cryFrame = 0;
+              if (p < 0.24) cryFrame = 0;
+              else if (p < 0.44) cryFrame = 1;
+              else if (p < 0.68) cryFrame = 2;
+              else cryFrame = 3;
+              drawHeroSpriteOnCanvas(ctx, bossCrySheet, cryFrame, 0, 0, 220, 1, '#38bdf8', p < 0.24 ? '💥 不——！竟然連對三題！' : '😭 嗚嗚嗚我輸了！');
+            } else {
+              drawHeroBadgeOnCanvas(ctx, helperImages.xiaowu, 0, 0, 68, '#fde047', '#450a0a', p < 0.3 ? '💥 K.O.！' : '✨ 叮！');
+            }
+            ctx.restore();
+
+            drawMarble(ctx, b.marble);
+          } else if (b.phase === 'attack') {
+            // Boss Ultimate: 💀 暗黑領域・猩紅審判爆彈 💀
+            const p = Math.min(1, b.attackT / b.attackDuration);
+            ctx.save();
+            ctx.fillStyle = 'rgba(45, 4, 12, 0.55)';
+            ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+            // Top Ultimate Banner
+            ctx.fillStyle = '#450a0a';
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(18, 56, LOGICAL_W - 36, 48, 15);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#fecaca';
+            ctx.font = '900 16px "Noto Sans TC", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('💀 暗黑領域・猩紅審判爆彈 💀', LOGICAL_W / 2, 80);
+
+            // Crimson Energy Orb & Blast Beam
+            if (p < 0.45) {
+              const orbR = 16 + (p / 0.45) * 44;
+              const orbG = ctx.createRadialGradient(b.bossX, b.bossY - 30, 4, b.bossX, b.bossY - 30, orbR);
+              orbG.addColorStop(0, '#ffffff');
+              orbG.addColorStop(0.4, '#ef4444');
+              orbG.addColorStop(1, 'rgba(69, 10, 10, 0)');
+              ctx.fillStyle = orbG;
+              ctx.beginPath();
+              ctx.arc(b.bossX, b.bossY - 30, orbR, 0, Math.PI * 2);
+              ctx.fill();
+            } else {
+              ctx.strokeStyle = '#ef4444';
+              ctx.lineWidth = 22;
+              ctx.shadowColor = '#ef4444';
+              ctx.shadowBlur = 24;
+              ctx.beginPath();
+              ctx.moveTo(b.bossX, b.bossY);
+              ctx.lineTo(b.marble.x, b.marble.y);
+              ctx.stroke();
+              ctx.strokeStyle = '#ffffff';
+              ctx.lineWidth = 6;
+              ctx.stroke();
+            }
+            ctx.restore();
+
+            const bossSheet = helperSheets.xiaowu;
+            let atkFrame = 0;
+            if (p < 0.2) atkFrame = 0;
+            else if (p < 0.45) atkFrame = 1;
+            else if (p < 0.8) atkFrame = 2;
+            else atkFrame = 3;
+
+            if (bossSheet) {
+              drawHeroSpriteOnCanvas(ctx, bossSheet, atkFrame, b.bossX, b.bossY, 225, 1, '#ef4444', '👹 猩紅審判爆彈！');
+            } else {
+              drawHeroBadgeOnCanvas(ctx, helperImages.xiaowu, b.bossX, b.bossY, 70, '#ef4444', '#450a0a', '👹 大魔王－小武');
+            }
+
+            drawMarble(ctx, b.marble);
+          }
+        }
+
+        // 13. Particles
+        state.particles.forEach((pt) => {
+          ctx.save();
+          ctx.globalAlpha = pt.alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        });
+
+        // 14. Screen Flash Overlay
+        if (state.screenFlash > 0.01) {
+          ctx.fillStyle = state.screenFlashColor;
+          ctx.globalAlpha = state.screenFlash * 0.55;
+          ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+          ctx.globalAlpha = 1;
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // 15. MAIN GAME LOOP
+      // =========================================================================
+      let lastTs = 0;
+      function gameLoop(ts) {
+        if (!lastTs) lastTs = ts;
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        if (state.isCharging && state.activeMarbles.length === 0 && !state.xinxinAnim && !state.rescueAnim && !state.bossBattle) {
+          state.plungerCharge = Math.min(1, state.plungerCharge + dt * 1.15);
+          const step = Math.floor(state.plungerCharge * 8);
+          if (step > state.lastTickStep) {
+            state.lastTickStep = step;
+            sound.playSpringTick(state.plungerCharge);
+          }
+        }
+
+        stepMarblePhysics(dt);
+        updateAnimations(dt);
+        renderScene();
+        requestAnimationFrame(gameLoop);
+      }
+
+      // =========================================================================
+      // 16. USER CONTROLS & ADMIN SETTINGS MODAL
+      // =========================================================================
+      function releaseLaunch() {
+        if (!state.isCharging) return;
+        const power = Math.max(0.32, state.plungerCharge);
+        state.isCharging = false;
+        state.plungerCharge = 0;
+        state.dragStartY = null;
+        launchMarble(power);
+      }
+
+      launchBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (state.activeMarbles.length > 0 || state.xinxinAnim || state.rescueAnim || state.bossBattle) return;
+        if (state.marblesLeft <= 0) {
+          launchMarble(0.6);
+          return;
+        }
+        state.isCharging = true;
+        state.lastTickStep = 0;
+      });
+      window.addEventListener('pointerup', releaseLaunch);
+      window.addEventListener('pointercancel', releaseLaunch);
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (state.activeMarbles.length > 0 || state.xinxinAnim || state.rescueAnim || state.bossBattle) return;
+        const rect = canvas.getBoundingClientRect();
+        const lx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+        if (lx >= BOARD.laneLeft - 14) {
+          state.isCharging = true;
+          state.dragStartY = e.clientY;
+          state.lastTickStep = 0;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (state.isCharging && state.dragStartY !== null) {
+          const dy = Math.max(0, e.clientY - state.dragStartY);
+          state.plungerCharge = Math.min(1, dy / 110);
+        }
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (!quizModal.classList.contains('hidden')) {
+          if (e.key === '1') handleQuizAnswer(0);
+          if (e.key === '2') handleQuizAnswer(1);
+          return;
+        }
+        if (document.activeElement && (document.activeElement.tagName === 'INPUT' || document.activeElement.tagName === 'SELECT')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (!state.isCharging && state.activeMarbles.length === 0 && !state.xinxinAnim && !state.rescueAnim && !state.bossBattle) {
+            if (state.marblesLeft <= 0) {
+              launchMarble(0.6);
+            } else {
+              state.isCharging = true;
+              state.lastTickStep = 0;
+            }
+          }
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space' && state.isCharging) {
+          e.preventDefault();
+          releaseLaunch();
+        }
+      });
+
+      document.getElementById('addMarblesBtn').addEventListener('click', () => {
+        state.marblesLeft += 1;
+        updateHUD();
+        sound.playCandy();
+        showToast('✨ 已補充 1 顆彈珠！', 'candy');
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', () => {
+        sound.stopCharacterMp3();
+        state.marblesLeft = MAX_MARBLES;
+        state.jackpotCount = 0;
+        state.candyCount = 0;
+        state.activeMarbles = [];
+        state.xinxinAnim = null;
+        state.rescueAnim = null;
+        state.bossBattle = null;
+        state.particles = [];
+        quizModal.classList.add('hidden');
+        updateHUD();
+        showToast('🔄 機台已重置完成！', 'candy');
+      });
+
+      // Sound & BGM Toggles
+      const soundToggleBtn = document.getElementById('soundToggleBtn');
+      const soundIcon = document.getElementById('soundIcon');
+      const soundLabel = document.getElementById('soundLabel');
+      soundToggleBtn.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        soundIcon.textContent = sound.enabled ? '🔊' : '🔇';
+        soundLabel.textContent = sound.enabled ? '音效：開' : '音效：關';
+        if (!sound.enabled) sound.stopCharacterMp3();
+      });
+
+      const bgmToggleBtn = document.getElementById('bgmToggleBtn');
+      const bgmIcon = document.getElementById('bgmIcon');
+      const bgmLabel = document.getElementById('bgmLabel');
+      function updateBgmButtonUI(waitingClick) {
+        if (!sound.bgmEnabled) {
+          bgmIcon.textContent = '🔇';
+          bgmLabel.textContent = '音樂：關';
+        } else if (waitingClick) {
+          bgmIcon.textContent = '🎵';
+          bgmLabel.textContent = '點擊開播';
+        } else {
+          bgmIcon.textContent = '🎵';
+          bgmLabel.textContent = '音樂：開';
+        }
+      }
+      bgmToggleBtn.addEventListener('click', () => sound.toggleBgm());
+
+      // Password Lock & Settings Modal
+      const passwordModal = document.getElementById('passwordModal');
+      const passwordInput = document.getElementById('passwordInput');
+      const passwordErrorMsg = document.getElementById('passwordErrorMsg');
+      const heroSettingsModal = document.getElementById('heroSettingsModal');
+
+      document.getElementById('openHeroModalBtn').addEventListener('click', () => {
+        passwordInput.value = '';
+        passwordErrorMsg.classList.add('hidden');
+        passwordModal.classList.remove('hidden');
+        setTimeout(() => passwordInput.focus(), 80);
+      });
+
+      document.getElementById('cancelPasswordBtn').addEventListener('click', () => {
+        passwordModal.classList.add('hidden');
+      });
+
+      function verifyPasswordAndOpen() {
+        if (passwordInput.value.trim() === String(helperConfig.adminPassword || '1234')) {
+          passwordModal.classList.add('hidden');
+          populateSettingsForm();
+          heroSettingsModal.classList.remove('hidden');
+        } else {
+          passwordErrorMsg.classList.remove('hidden');
+          passwordInput.value = '';
+          passwordInput.focus();
+        }
+      }
+
+      document.getElementById('confirmPasswordBtn').addEventListener('click', verifyPasswordAndOpen);
+      passwordInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') verifyPasswordAndOpen();
+      });
+
+      document.getElementById('closeHeroModalBtn').addEventListener('click', () => {
+        heroSettingsModal.classList.add('hidden');
+      });
+
+      function capFirst(s) {
+        return s.charAt(0).toUpperCase() + s.slice(1);
+      }
+
+      function refreshHelperPreviews() {
+        HERO_IDS.forEach((id) => {
+          const cap = capFirst(id);
+          const box = document.getElementById(`preview${cap}Box`);
+          const stImg = document.getElementById(`status${cap}Text`);
+          const stSheet = document.getElementById(`status${cap}SheetText`);
+          if (box) {
+            const src = helperImages[id] ? helperImages[id].src : DEFAULT_SVG_MAP[id];
+            box.innerHTML = `<img src="${src}" class="w-full h-full object-cover" />`;
+          }
+          if (stImg) {
+            const s = helperImgStatus[id];
+            stImg.textContent = s === 'uploaded' ? '頭像：已自訂上傳' : (s === 'default' ? '頭像：內建向量立繪' : `頭像：已讀取 ${s}`);
+          }
+          if (stSheet) {
+            const ss = helperSheetStatus[id];
+            stSheet.textContent = ss === 'uploaded' ? '精靈圖：已自訂上傳 (1×4)' : (ss === 'none' ? '精靈圖：使用內建動畫特效' : `精靈圖：已讀取 ${ss}`);
+          }
+        });
+        const cryStatusEl = document.getElementById('statusXiaowuCrySheetText');
+        if (cryStatusEl) {
+          cryStatusEl.textContent = bossCrySheetStatus === 'uploaded'
+            ? '哭哭精靈圖：已自訂上傳 (1×4)'
+            : (bossCrySheetStatus === 'none' ? '哭哭精靈圖：未設定（自動播擊飛星星動畫）' : `哭哭精靈圖：已讀取 ${bossCrySheetStatus}`);
+        }
+      }
+
+      function populateSettingsForm() {
+        document.getElementById('quizEnabledCheckbox').checked = !!helperConfig.quizEnabled;
+        document.getElementById('quizSubjectSelect').value = helperConfig.quizSubject || 'all';
+        document.getElementById('autoRemoveBgCheckbox').checked = !!helperConfig.autoRemoveWhiteBg;
+        document.getElementById('newPasswordInput').value = '';
+
+        HERO_IDS.forEach((id) => {
+          const cap = capFirst(id);
+          const slider = document.getElementById(`prob${cap}Slider`);
+          const valEl = document.getElementById(`prob${cap}Val`);
+          const speechEl = document.getElementById(`speech${cap}Input`);
+          if (slider) slider.value = helperConfig[id].prob;
+          if (valEl) valEl.textContent = `${helperConfig[id].prob}%`;
+          if (speechEl) speechEl.value = helperConfig[id].speech;
+        });
+        refreshHelperPreviews();
+      }
+
+      function applyFormToConfig() {
+        helperConfig.quizEnabled = document.getElementById('quizEnabledCheckbox').checked;
+        helperConfig.quizSubject = document.getElementById('quizSubjectSelect').value;
+        helperConfig.autoRemoveWhiteBg = document.getElementById('autoRemoveBgCheckbox').checked;
+        const np = document.getElementById('newPasswordInput').value.trim();
+        if (np.length >= 2) helperConfig.adminPassword = np;
+
+        HERO_IDS.forEach((id) => {
+          const cap = capFirst(id);
+          const slider = document.getElementById(`prob${cap}Slider`);
+          const speechEl = document.getElementById(`speech${cap}Input`);
+          if (slider) helperConfig[id].prob = parseInt(slider.value, 10) || 0;
+          if (speechEl && speechEl.value.trim()) helperConfig[id].speech = speechEl.value.trim();
+        });
+        rebuildProcessedSheets();
+        saveHelperConfig();
+      }
+
+      // Bind sliders, uploads, downloads, resets for all 6 characters
+      HERO_IDS.forEach((id) => {
+        const cap = capFirst(id);
+        const slider = document.getElementById(`prob${cap}Slider`);
+        const valEl = document.getElementById(`prob${cap}Val`);
+        if (slider && valEl) {
+          slider.addEventListener('input', () => {
+            valEl.textContent = `${slider.value}%`;
+          });
+        }
+
+        const upImg = document.getElementById(`upload${cap}`);
+        if (upImg) {
+          upImg.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              helperConfig[id].image = ev.target.result;
+              saveHelperConfig();
+              syncHelperImageObjects();
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const upSheet = document.getElementById(`upload${cap}Sheet`);
+        if (upSheet) {
+          upSheet.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+              helperConfig[id].sheet = ev.target.result;
+              saveHelperConfig();
+              syncHelperSheetObjects();
+            };
+            reader.readAsDataURL(file);
+          });
+        }
+
+        const dlSheet = document.getElementById(`download${cap}SheetBtn`);
+        if (dlSheet) {
+          dlSheet.addEventListener('click', () => {
+            const raw = helperRawSheets[id];
+            if (!raw) {
+              showToast('請先上傳 1×4 精靈圖再下載去背 PNG！', 'miss');
+              return;
+            }
+            const processed = removeWhiteBackground(raw);
+            if (!(processed instanceof HTMLCanvasElement)) {
+              showToast('請透過「上傳4格精靈圖」匯入後再下載去背圖！', 'miss');
+              return;
+            }
+            const a = document.createElement('a');
+            a.download = `${id}_sheet.png`;
+            a.href = processed.toDataURL('image/png');
+            a.click();
+          });
+        }
+
+        const resetBtn = document.getElementById(`reset${cap}ImgBtn`);
+        if (resetBtn) {
+          resetBtn.addEventListener('click', () => {
+            helperConfig[id].image = null;
+            helperConfig[id].sheet = null;
+            if (id === 'xiaowu') helperConfig.xiaowu.crySheet = null;
+            saveHelperConfig();
+            syncHelperImageObjects();
+            syncHelperSheetObjects();
+          });
+        }
+      });
+
+      // Boss Cry Sheet Upload & Download
+      document.getElementById('uploadXiaowuCrySheet').addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          helperConfig.xiaowu.crySheet = ev.target.result;
+          saveHelperConfig();
+          syncHelperSheetObjects();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('downloadXiaowuCrySheetBtn').addEventListener('click', () => {
+        if (!bossCryRawSheet) {
+          showToast('請先上傳大魔王哭哭 1×4 精靈圖再下載！', 'miss');
+          return;
+        }
+        const processed = removeWhiteBackground(bossCryRawSheet);
+        if (!(processed instanceof HTMLCanvasElement)) {
+          showToast('請透過「上傳哭哭精靈圖」匯入後再下載！', 'miss');
+          return;
+        }
+        const a = document.createElement('a');
+        a.download = 'xiaowu_cry_sheet.png';
+        a.href = processed.toDataURL('image/png');
+        a.click();
+      });
+
+      // Quick Preset Buttons for the 4 Mystery Helpers
+      document.querySelectorAll('.preset-prob-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = parseInt(btn.getAttribute('data-preset-prob'), 10);
+          ['rui', 'qing', 'cheng', 'youyou'].forEach((id) => {
+            const cap = capFirst(id);
+            document.getElementById(`prob${cap}Slider`).value = val;
+            document.getElementById(`prob${cap}Val`).textContent = `${val}%`;
+          });
+        });
+      });
+
+      document.getElementById('saveHeroSettingsBtn').addEventListener('click', () => {
+        applyFormToConfig();
+        heroSettingsModal.classList.add('hidden');
+        showToast('💾 所有設定已儲存！', 'candy');
+      });
+
+      // Preview Buttons
+      function launchHeroPreview(heroId, origSlotIdx) {
+        applyFormToConfig();
+        heroSettingsModal.classList.add('hidden');
+        state.activeMarbles = [];
+        state.xinxinAnim = null;
+        state.rescueAnim = null;
+        state.bossBattle = null;
+        const s = slotBounds[origSlotIdx];
+        triggerHeroRescue(heroId, { x: s.cx, y: s.holeY - 12, r: BOARD.marbleRadius, angle: 0 }, origSlotIdx);
+      }
+
+      document.getElementById('testRuiBtn').addEventListener('click', () => launchHeroPreview('rui', 2));
+      document.getElementById('testQingBtn').addEventListener('click', () => launchHeroPreview('qing', 2));
+      document.getElementById('testChengBtn').addEventListener('click', () => launchHeroPreview('cheng', 3));
+      document.getElementById('testYouyouBtn').addEventListener('click', () => launchHeroPreview('youyou', 1));
+
+      document.getElementById('testXinxinBtn').addEventListener('click', () => {
+        applyFormToConfig();
+        heroSettingsModal.classList.add('hidden');
+        state.activeMarbles = [];
+        state.xinxinAnim = null;
+        state.rescueAnim = null;
+        state.bossBattle = null;
+        const demoMarble = {
+          x: 215,
+          y: 165,
+          vx: -40,
+          vy: 60,
+          r: BOARD.marbleRadius,
+          angle: 0,
+          inLane: false,
+          stuckTimer: 0,
+          pendingXinxin: false,
+          isClone: false
+        };
+        state.activeMarbles.push(demoMarble);
+        triggerXinxinSplit(demoMarble);
+      });
+
+      document.getElementById('testXiaowuBtn').addEventListener('click', () => {
+        applyFormToConfig();
+        heroSettingsModal.classList.add('hidden');
+        state.activeMarbles = [];
+        state.xinxinAnim = null;
+        state.rescueAnim = null;
+        state.bossBattle = null;
+        const targetIdx = Math.random() < 0.5 ? 0 : 4;
+        const s = slotBounds[targetIdx];
+        startBossXiaoWuBattle({ x: s.cx, y: BOARD.slotTopY - 22, r: BOARD.marbleRadius, angle: 0 }, targetIdx, 2);
+      });
+
+      // =========================================================================
+      // 17. INITIALIZATION
+      // =========================================================================
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        resizeCanvas();
+        syncHelperImageObjects();
+        syncHelperSheetObjects();
+        updateHUD();
+        sound.tryStartBgm();
+        requestAnimationFrame(gameLoop);
+      });
+    })();
+  </script>
+</body>
+</html>
